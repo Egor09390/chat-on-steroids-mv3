@@ -1,0 +1,28 @@
+#cosLauncher { margin: 0 0 18px; padding: 18px 20px; border-radius: var(--r-lg, 14px); }
+.cos-launcher-head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.cos-launcher-head h2 { margin:0; font-size:16px; font-weight:650; }
+.cos-launcher-head p { margin:5px 0 0; color:var(--soft); font-size:12px; }
+.cos-launcher-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; color:var(--soft); font-size:11px; }
+.cos-launcher-meta span { border:1px solid var(--line); border-radius:999px; padding:4px 9px; }
+.cos-launcher-help { margin-top:10px; color:var(--soft); font-size:11px; line-height:1.5; }
+.cos-event { margin:14px 0; padding:14px 16px; border:1px solid var(--line); border-radius:var(--r-lg,14px); background:var(--card); }
+.cos-event-head { display:flex; justify-content:space-between; gap:12px; color:var(--soft); font-size:11px; margin-bottom:8px; }
+.cos-event-head strong { color:var(--ink); font-weight:650; }
+.cos-event-body { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.6; }
+.cos-event-tool { border-style:dashed; }
+.cos-session-row { display:flex; flex-direction:column; width:100%; gap:3px; padding:8px 12px; border:0; border-radius:8px; background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+.cos-session-row:hover,.cos-session-row.is-active { background:var(--hover,rgba(127,127,127,.12)); }
+.cos-session-row span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.cos-session-row small { color:var(--soft); font-size:10px; }
+.cos-worker-row { padding:10px 12px; border-bottom:1px solid var(--line); }
+.cos-worker-row strong { display:block; font-size:12px; }
+.cos-worker-row span { display:block; margin-top:3px; color:var(--soft); font-size:10px; }
+.cos-worker-row p { margin:6px 0 0; white-space:pre-wrap; font-size:11px; line-height:1.45; }
+.cos-file-tree { max-height:320px; overflow:auto; padding:8px 0; font:12px/1.6 ui-monospace,monospace; }
+.cos-file-row { padding:2px 12px; color:var(--soft); }
+#chatState.is-error { color:var(--danger,var(--red)); }
+
+#cosGoalSettings { margin: 8px 0; }
+#sessionControls:not([hidden]) { display:block; margin:8px 0 14px; padding:12px; border:1px solid var(--line); border-radius:var(--r-lg,14px); background:var(--card); }
+#contextMeterInfo[hidden] { display:none; }
+#contextMeter.show-token-values #contextTokens::after { content:' tokens'; color:var(--soft); }

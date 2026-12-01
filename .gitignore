@@ -1,0 +1,6 @@
+node_modules/
+dist/
+chat-on-steroids-mv3.zip
+*.log
+.DS_Store
+.vite/

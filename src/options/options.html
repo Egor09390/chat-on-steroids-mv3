@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+
+<html data-theme="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<title data-app-display-name="">Chat On Steroids</title>
+<link href="./icons.css" rel="stylesheet"/>
+<link href="./styles.css" rel="stylesheet"/>
+<link href="./scheduled.css" rel="stylesheet"/>
+<link href="./settings.css" rel="stylesheet"/>
+<link href="./dictation.css" rel="stylesheet"/>
+</head>
+<body>
+<svg aria-hidden="true" class="sprite">
+<defs>
+<g id="i-mark">
+<path d="M3.5 8.5V5.5a1 1 0 0 1 1-1h3.1L9 6.4h6.5"></path>
+<path d="M5.5 8.5h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-8L7 20v-3.5H5.5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z"></path>
+</g>
+</defs>
+</svg>
+<div class="app" data-screen="chat">
+<div class="app-topbar">
+<button aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar" class="btn" id="sidebarToggle" title="Toggle sidebar" type="button"><i aria-hidden="true" class="ico ph ph-sidebar-simple"></i></button>
+<button aria-expanded="false" aria-haspopup="menu" aria-label="View" class="btn" id="viewMenu" title="View" type="button"><i aria-hidden="true" class="ico ph ph-list"></i></button>
+</div>
+<aside class="sidebar" id="sidebar">
+<div aria-controls="sidebar" aria-label="Chat list width" aria-orientation="vertical" class="sidebar-resize" id="sidebarResize" role="separator" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+<button class="btn" hidden="" id="backToChat" type="button"><i aria-hidden="true" class="ico ph ph-arrow-left"></i><span>Back to chat</span></button>
+<div class="sidebar-brand"><span class="mark"><svg class="ico" viewbox="0 0 24 24"><use href="#i-mark"></use></svg></span><strong data-app-display-name="">Chat On Steroids</strong><button aria-label="Mark all as seen" class="btn sidebar-brand-seen" hidden="" id="markAllSeen" title="Mark all as seen" type="button"><i aria-hidden="true" class="ico ph ph-checks"></i></button><button aria-controls="searchDialog" aria-haspopup="dialog" aria-label="Search chats" class="btn sidebar-brand-search" id="searchChatsButton" title="Search chats" type="button"><i aria-hidden="true" class="ico ph ph-magnifying-glass"></i></button></div>
+<div class="sidebar-primary" id="sidebarPrimary">
+<button class="btn new-chat" id="newChat" type="button"><i aria-hidden="true" class="ico ph ph-pencil-simple"></i>New chat</button>
+<button class="btn sidebar-primary-link" data-sidebar-page="skills" id="sidebarSkills" type="button"><i aria-hidden="true" class="ico ph ph-cube"></i>Skills</button>
+<button class="btn sidebar-primary-link" data-sidebar-page="scheduled" id="sidebarScheduled" type="button"><i aria-hidden="true" class="ico ph ph-clock"></i>Scheduled</button>
+<button class="btn sidebar-primary-link" data-sidebar-page="pets" id="sidebarPets" type="button"><i aria-hidden="true" class="ico ph ph-paw-print"></i>Pets</button>
+</div>
+<div class="settings-find" hidden="" id="settingsFindBox">
+<i aria-hidden="true" class="ico ph ph-magnifying-glass"></i>
+<input aria-label="Search settings" autocomplete="off" id="settingsFind" placeholder="Search settings…" spellcheck="false" type="search"/>
+<button aria-label="Clear search" class="btn settings-find-clear" hidden="" id="settingsFindClear" title="Clear search" type="button"></button>
+</div>
+<div aria-live="polite" class="settings-find-results" hidden="" id="settingsFindResults"></div>
+<nav aria-label="Settings navigation" hidden="" id="tabs">
+<button class="is-sel" data-tab="home" type="button">
+<i aria-hidden="true" class="ico ph ph-house"></i>Workspace
+        </button>
+<button data-tab="setup" type="button">
+<i aria-hidden="true" class="ico ph ph-list-checks"></i>Setup
+          <span class="badge" hidden="" id="setupBadge"></span>
+</button>
+<button data-tab="general" type="button"><i aria-hidden="true" class="ico ph ph-sliders-horizontal"></i>General</button>
+<button data-tab="appearance" type="button"><i aria-hidden="true" class="ico ph ph-sun"></i>Appearance</button>
+<div aria-labelledby="tabsAgentsLabel" class="tabs-group" role="group">
+<span class="tabs-group-label" id="tabsAgentsLabel">Agents</span>
+<button data-tab="agents-goal" type="button"><i aria-hidden="true" class="ico ph ph-arrows-clockwise"></i>Goal &amp; Loop</button>
+<button data-tab="agents-models" type="button"><i aria-hidden="true" class="ico ph ph-brain"></i>Models</button>
+<button data-tab="agents-workers" type="button"><i aria-hidden="true" class="ico ph ph-robot"></i>Workers</button>
+<button data-tab="agents-tools" type="button"><i aria-hidden="true" class="ico ph ph-shield-check"></i>Tools &amp; access</button>
+<button data-tab="agents-browser" type="button"><i aria-hidden="true" class="ico ph ph-globe-hemisphere-west"></i>Browser</button>
+</div>
+<div aria-labelledby="tabsInsightLabel" class="tabs-group" role="group">
+<span class="tabs-group-label" id="tabsInsightLabel">Insight</span>
+<button data-tab="usage" type="button"><i aria-hidden="true" class="ico ph ph-chart-line"></i>Usage</button>
+<button data-tab="activity" type="button">
+<i aria-hidden="true" class="ico ph ph-activity"></i>Activity
+          </button>
+</div>
+</nav>
+<section class="sidebar-sessions">
+<div class="scroll">
+<div id="sessionList">
+<details class="sidebar-session-section" id="projectsSection" open="">
+<summary class="sidebar-session-heading">
+<span class="sidebar-session-label"><svg aria-hidden="true" class="disclosure-chevron sidebar-section-chev" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Projects</span>
+<span class="acts"><button aria-label="Add a project folder" class="btn" id="addProject" title="Add a project folder" type="button"><i aria-hidden="true" class="ico ph ph-plus"></i></button></span>
+</summary>
+<div id="projectList"><p class="empty" role="status">Loading projects…</p></div>
+<p class="empty sidebar-section-empty" hidden="" id="projectsEmpty">No projects yet. Add a folder to get started.</p>
+</details>
+<details class="sidebar-session-section" id="chatsSection" open="">
+<summary class="sidebar-session-heading">
+<span class="sidebar-session-label"><svg aria-hidden="true" class="disclosure-chevron sidebar-section-chev" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Chats</span>
+<span class="acts"><button aria-label="Refresh chats" class="btn" id="chatRefresh" title="Refresh chats" type="button"><i aria-hidden="true" class="ico ph ph-arrow-clockwise"></i></button></span>
+</summary>
+<div id="chatList"><p class="empty" role="status">Loading chats…</p></div>
+<p class="empty sidebar-section-empty" hidden="" id="sessionsEmpty">No chats outside projects yet.</p>
+</details>
+</div>
+</div>
+</section>
+<div class="sidebar-bottom">
+<button class="btn" id="workspaceSettings" type="button"><i aria-hidden="true" class="ico ph ph-gear-six"></i><span class="sidebar-bottom-label">Settings</span></button>
+<div class="connection-anchor">
+<button aria-controls="connectionPopover" aria-expanded="false" aria-haspopup="dialog" aria-label="Not connected" class="sidebar-connection" id="sidebarConnection" title="Not connected" type="button">
+<span aria-hidden="true" class="sidebar-connection-dot"></span>
+<span aria-hidden="true" class="sidebar-connection-label"><span id="sidebarConnectionLabel">Connect</span></span>
+</button>
+<span aria-live="polite" class="sr-only" id="connectionAnnounce" role="status"></span>
+<section aria-label="Connection" class="connection-popover scroll" hidden="" id="connectionPopover" role="dialog">
+<div class="connection-popover-head">
+<strong id="connectionPopoverTitle">Not connected</strong>
+<span aria-hidden="true" class="connection-popover-status-dot"></span>
+</div>
+<div class="connection-popover-card">
+<div class="connection-popover-row">
+<span>ChatGPT</span>
+<i aria-hidden="true"></i>
+</div>
+<div class="connection-popover-row">
+<span>Extension</span>
+<span class="sr-only" id="connectionPopoverBrowser">Not seen</span>
+<i aria-hidden="true"></i>
+</div>
+</div>
+<div class="connection-popover-actions">
+<button class="btn btn-solid" id="connectionPopoverToggle" type="button">Connect</button>
+</div>
+</section>
+</div>
+</div>
+</aside>
+<div class="notices">
+<div class="notice" hidden="" id="keychainNotice" role="status">
+<i aria-hidden="true" class="ico ph ph-lock-key"></i>
+<span>macOS asks for your password once after each update, so this version can open its saved keys. Enter your Mac login password and choose “Always Allow”. Chats and the browser connection continue as soon as you answer.</span>
+</div>
+<div class="notice" hidden="" id="updateNotice">
+<i aria-hidden="true" class="ico ph ph-lightning"></i>
+<span id="updateText"></span>
+<button class="btn btn-quiet" hidden="" id="updateGet" type="button">Get it</button>
+<button class="btn btn-quiet" hidden="" id="updateInstall" type="button">Install now</button>
+<button class="btn btn-quiet" hidden="" id="updateExtension" type="button">Update extension</button>
+</div>
+<div class="notice" hidden="" id="credentialsUnreadable" role="alert">
+<i aria-hidden="true" class="ico ph ph-lock-key"></i>
+<span>The keys saved on this computer could not be read, so new keys cannot be saved. If restarting the app does not help, you can start fresh.</span>
+<button class="btn btn-quiet" id="credentialsStartFresh" type="button">Start fresh…</button>
+</div>
+<div class="notice" hidden="" id="automaticPause" role="status">
+<i aria-hidden="true" class="ico ph ph-clock"></i>
+<span id="automaticPauseText"></span>
+<button aria-describedby="automaticPauseText" class="btn btn-quiet" id="resumeAutomaticSends" title="Send automatic messages again now. ChatGPT may slow them down again." type="button">Resume now</button>
+</div>
+<div class="notice" hidden="" id="recordingStorageFull" role="status">
+<i aria-hidden="true" class="ico ph ph-warning"></i>
+<span>Recording storage is full. New images and long texts are no longer saved in your chats.</span>
+<button class="btn btn-quiet" id="freeRecordingStorage" type="button">Free storage</button>
+<button aria-label="Dismiss reminder" class="btn btn-icon" id="dismissRecordingStorageFull" title="Dismiss reminder" type="button"><i aria-hidden="true" class="ico ph ph-x"></i></button>
+</div>
+</div>
+<main>
+<section aria-labelledby="generalTitle" class="panel appearance-panel general-panel scroll" data-panel="general">
+<div class="appearance-content settings-page-content">
+<header class="settings-page-head appearance-page-head">
+<div><h1 id="generalTitle">General</h1><p>How the app behaves day to day. Changes apply immediately.</p></div>
+</header>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Chats</h2><p>What you see while ChatGPT answers, and what your messages carry.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting"><span class="setting-text"><b>Follow new output</b><em>Stay at the end of the chat while answers grow, here and on ChatGPT. Scrolling up pauses it.</em></span><input id="followOutput" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Show message times</b><em>The time above each message. Point at a time for the full date.</em></span><input id="showMessageTimes" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Notify when a chat finishes</b><em>A notification when a chat's answer is done while this window is in the background. Workers and chats with Goal or Loop on don't notify.</em></span><input id="turnNotifications" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Play sounds</b><em>For chats that need you, failures and finished chats. Follows the quiet hours below.</em></span><input id="soundCues" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Messages during a running turn</b><em id="followUpHint" translate="no"></em></span><select id="followUp"><option value="steer">Join the running turn</option><option value="queue">Wait until the turn ends</option></select></label>
+<label class="setting"><span class="setting-text"><b>Send messages with</b><em id="enterSendsHint" translate="no"></em></span><select id="enterSends"><option value="enter">Enter</option><option id="enterSendsModifier" translate="no" value="modifier"></option></select></label>
+<div class="setting"><span class="setting-text"><b>Tour</b><em>A one-minute look at the composer, projects and Review.</em></span><button class="btn" id="takeTour" type="button">Take the tour again</button></div>
+<label class="setting"><span class="setting-text"><b>Playful status words</b><em>Show rotating gym jokes instead of “Working”.</em></span><input id="playfulStatus" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Playful asides in automatic Continue</b><em>Add a random fun fact or meme joke to each automatic Continue, marked for the model to ignore.</em></span><input id="playfulContinue" type="checkbox"/></label>
+</div>
+</section>
+<section class="appearance-section" id="phonePushSettings">
+<header class="settings-section-head"><div><h2>Phone notifications</h2><p>Hear about your chats on your phone while you are away from this computer.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting"><span class="setting-text"><b>Send notifications to your phone</b><em>Through ntfy, a Telegram bot of your own, or both.</em></span><input id="phonePushEnabled" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Quiet hours</b><em>No phone notifications and no sounds in these hours.</em></span><select id="phonePushQuiet"><option value="">Off</option><option translate="no" value="21:00-06:00"></option><option translate="no" value="22:00-07:00"></option><option translate="no" value="23:00-07:00"></option><option translate="no" value="23:00-08:00"></option><option translate="no" value="00:00-08:00"></option></select></label>
+<div class="phone-push-options" hidden="" id="phonePushOptions">
+<label class="setting"><span class="setting-text"><b translate="no">ntfy</b><em>The free ntfy app on your phone.</em></span><input id="phonePushNtfy" type="checkbox"/></label>
+<div class="phone-push-group" id="phonePushNtfyOptions">
+<div class="setting phone-push-field"><label class="setting-text" for="phonePushTopic"><b>Topic</b><em>Subscribe to it in the ntfy app. Anyone who has it can read the messages.</em></label><div class="phone-push-control"><input autocomplete="off" id="phonePushTopic" maxlength="64" spellcheck="false" translate="no" type="text"/><button class="btn" id="phonePushCopyTopic" type="button">Copy</button></div></div>
+<div class="setting"><span class="setting-text"><b>Send a test</b><em id="phonePushTestStatus" role="status">A test never includes chat text.</em></span><button class="btn" id="phonePushTest" type="button">Send test</button></div>
+<details class="phone-push-advanced" id="phonePushAdvanced"><summary><svg aria-hidden="true" class="disclosure-chevron sum-chev" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Advanced</summary>
+<div class="setting phone-push-field"><label class="setting-text" for="phonePushServer"><b>Server</b><em>ntfy.sh, or your own ntfy server.</em></label><div class="phone-push-control"><input autocomplete="off" id="phonePushServer" inputmode="url" maxlength="2048" spellcheck="false" translate="no" type="text"/><button class="btn" id="phonePushServerDefault" title="Use ntfy.sh" type="button">Default</button></div></div>
+<div class="setting phone-push-field"><label class="setting-text" for="phonePushToken"><b>Access token</b><em id="phonePushTokenStatus">Only if your server needs one. Kept in secure storage.</em></label><div class="phone-push-control"><input autocomplete="off" id="phonePushToken" maxlength="512" type="password"/><button class="btn" id="phonePushTokenSave" type="button">Save token</button></div></div>
+<div class="setting"><span class="setting-text"><b>New topic</b><em>The old topic stops getting messages.</em></span><button class="btn" id="phonePushNewTopic" type="button">New topic</button></div>
+</details>
+</div>
+<div class="setting telegram-row"><span class="setting-text"><b translate="no">Telegram</b><em id="telegramStatus" role="status">Not linked. Notifications can also go to a Telegram bot of your own.</em></span><div class="telegram-actions"><button class="btn" hidden="" id="telegramTest" type="button">Send test</button><button class="btn" hidden="" id="telegramUnlink" type="button">Unlink</button><button class="btn" id="telegramLink" type="button">Link…</button></div></div>
+<div class="phone-push-group telegram-setup" hidden="" id="telegramSetup">
+<div class="setting phone-push-field" id="telegramTokenStep"><label class="setting-text" for="telegramToken"><b>Bot token</b><em>In Telegram, create a bot with @BotFather and paste the token it gives you. It is kept in secure storage.</em></label><div class="phone-push-control"><input autocomplete="off" id="telegramToken" maxlength="256" spellcheck="false" type="password"/><button class="btn" id="telegramContinue" type="button">Continue</button></div></div>
+<div class="setting phone-push-field" hidden="" id="telegramCodeStep"><label class="setting-text" for="telegramCode"><b>Send the code</b><em id="telegramCodeHint">Send this message to your bot from your own Telegram account. The code works for 10 minutes.</em></label><div class="phone-push-control"><input id="telegramCode" readonly="" spellcheck="false" translate="no" type="text"/><button class="btn" id="telegramCopyCode" type="button">Copy</button></div></div>
+<div class="telegram-setup-actions"><button class="btn" id="telegramCancel" type="button">Cancel</button></div>
+</div>
+<label class="setting" hidden="" id="telegramSteerRow"><span class="setting-text"><b>Let replies send messages to chats</b><em>A reply to a notification goes to that chat as your message, and ChatGPT may then run tools on this computer. Anyone who can use your Telegram account could do the same.</em></span><input id="telegramSteer" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>When a chat needs you</b></span><input id="phonePushNeedsYou" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>When something fails</b></span><input id="phonePushFailures" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>When a chat finishes</b></span><select id="phonePushFinished"><option value="never">Never</option><option value="0">Always</option><option value="5">After 5 minutes of work</option><option value="15">After 15 minutes of work</option><option value="30">After 30 minutes of work</option><option value="60">After an hour of work</option></select></label>
+<label class="setting"><span class="setting-text"><b>Only when you are away</b><em>No input for 3 minutes, or a locked screen.</em></span><input id="phonePushAway" type="checkbox"/></label>
+<label class="setting"><span class="setting-text"><b>Include chat names and answers</b><em>They go through the ntfy or Telegram servers, and anyone with the ntfy topic can read them.</em></span><input id="phonePushDetails" type="checkbox"/></label>
+</div>
+</div>
+</section>
+<section class="appearance-section" id="privacySettings">
+<header class="settings-section-head"><div><h2>Privacy</h2><p>What ChatGPT gets to see on this computer.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting"><span class="setting-text"><b>Hide secrets from ChatGPT</b><em>API keys, tokens, private keys and passwords in what tools return are replaced with a short note before ChatGPT sees them. Your files stay as they are. A project can turn this off in its menu.</em></span><input id="secretsShield" type="checkbox"/></label>
+</div>
+</section>
+<section class="appearance-section" id="backupSettings">
+<header class="settings-section-head"><div><h2>Backup</h2><p>Keep a copy of your settings, or move them to another computer.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<div class="setting"><span class="setting-text"><b>Export settings</b><em>Saves your settings to a file. Folders and this computer's connection to ChatGPT stay out.</em></span><button class="btn" id="exportSettings" type="button">Export…</button></div>
+<div class="setting"><span class="setting-text"><b>Import settings</b><em>Takes the settings from a backup file. You see how many change before anything does.</em></span><button class="btn" id="importSettings" type="button">Import…</button></div>
+</div>
+</section>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>For developers</h2><p>Troubleshooting details and access for tools on this computer.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+</div>
+</section>
+</div>
+</section>
+<section aria-labelledby="appearanceTitle" class="panel appearance-panel scroll" data-panel="appearance" id="appearancePanel">
+<div class="appearance-content settings-page-content">
+<header class="settings-page-head appearance-page-head">
+<div><h1 id="appearanceTitle">Appearance</h1><p>Make this workspace yours. Changes appear immediately.</p></div>
+<button class="btn" id="appearanceReset" type="button"><i aria-hidden="true" class="ico ph ph-arrow-clockwise"></i>Reset appearance</button>
+</header>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Preview</h2><p>See changes as you adjust the workspace.</p></div></header>
+<div aria-label="Appearance preview" class="appearance-preview">
+<div class="appearance-preview-sidebar"><svg aria-hidden="true" class="ico brand-icon" viewbox="0 0 24 24"><use href="#i-mark"></use></svg><span></span><span class="is-selected"></span><span></span></div>
+<div class="appearance-preview-chat">
+<div class="appearance-preview-message"><span class="appearance-preview-avatar">You</span><p>Check the build and show what changed.</p></div>
+<div class="appearance-preview-message"><span class="appearance-preview-avatar is-agent">ChatGPT</span><div><p>Build passed. Here is the updated command:</p><pre><code>npm run build</code></pre><span class="appearance-preview-badge">✓ Complete</span></div></div>
+<div class="appearance-preview-composer"><span>Ask anything…</span><b aria-hidden="true">↑</b></div>
+</div>
+</div>
+</section>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Colors</h2><p>Fine-tune background and accent colors for the selected theme.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting"><span class="setting-text"><b>Theme</b><em>Light and dark keep their own colors.</em></span><select id="appearanceTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Same as system</option></select></label>
+<label class="setting"><span class="setting-text"><b>High contrast</b><em>Black or white background with stronger text and lines. Your colors stay saved for when you turn it off.</em></span><input id="appearanceHighContrast" type="checkbox"/></label>
+<div class="setting"><span class="setting-text"><b id="appearanceAccentPresetsLabel">Accent presets</b><em>Each is easy to read in light and dark.</em></span><div aria-labelledby="appearanceAccentPresetsLabel" class="appearance-swatches" id="appearanceAccentPresets" role="radiogroup"></div></div>
+<div class="setting"><label class="setting-text" for="appearance-accent"><b>Accent color</b></label><div class="appearance-color"><input aria-label="Accent color" data-color="accent" id="appearance-accent" type="color"/><input aria-label="Accent color HEX" autocomplete="off" data-hex="accent" id="appearance-accent-hex" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false" type="text"/></div></div>
+<div class="setting"><label class="setting-text" for="appearance-background"><b>Background color</b></label><div class="appearance-color"><input aria-label="Background color" data-color="background" id="appearance-background" type="color"/><input aria-label="Background color HEX" autocomplete="off" data-hex="background" id="appearance-background-hex" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false" type="text"/></div></div>
+<div class="setting"><label class="setting-text" for="appearance-sidebar"><b>Sidebar color</b></label><div class="appearance-color"><input aria-label="Sidebar color" data-color="sidebar" id="appearance-sidebar" type="color"/><input aria-label="Sidebar color HEX" autocomplete="off" data-hex="sidebar" id="appearance-sidebar-hex" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false" type="text"/></div></div>
+<label class="setting"><span class="setting-text"><b>Contrast</b><em>How strongly text stands out from its background.</em></span><span class="appearance-range"><input aria-label="Contrast" id="appearanceContrast" max="100" min="0" type="range"/><output for="appearanceContrast" id="appearanceContrastValue"></output></span></label>
+<label class="setting"><span class="setting-text"><b>Translucent sidebar</b><em>Blend your sidebar color softly into the background.</em></span><input id="appearanceTranslucent" type="checkbox"/></label>
+</div>
+</section>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Typography</h2><p>Choose how text reads throughout the workspace.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting"><span class="setting-text"><b>Font</b></span><select id="appearanceFont"><option value="system">System default</option><option value="sans">Sans serif</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="legible">Atkinson Hyperlegible</option></select></label>
+<label class="setting"><span class="setting-text"><b>Text size</b></span><span class="appearance-range"><input aria-label="Text size" id="appearanceSize" max="18" min="12" type="range"/><output for="appearanceSize" id="appearanceSizeValue"></output></span></label>
+<label class="setting"><span class="setting-text"><b>Line spacing</b><em>Space between the lines of chat messages.</em></span><span class="appearance-range"><input aria-label="Line spacing" id="appearanceLineSpacing" max="200" min="100" step="10" type="range"/><output for="appearanceLineSpacing" id="appearanceLineSpacingValue"></output></span></label>
+</div>
+</section>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Accessibility</h2><p>Help for screen readers.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting"><span class="setting-text"><b>Announce finished replies</b><em>Your screen reader says “Reply finished” when a reply in the open chat ends.</em></span><input id="announceTurns" type="checkbox"/></label>
+</div>
+</section>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Layout</h2><p>Choose how your chats are arranged in the sidebar.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<div class="setting layout-setting"><span class="setting-text"><b id="sidebarLayoutTitle">Sidebar layout</b><em>Switch at any time. Your chats stay as they are.</em></span>
+<div aria-labelledby="sidebarLayoutTitle" class="layout-choice" role="radiogroup">
+<label class="layout-option"><input id="appearanceLayoutProjects" name="appearanceSidebarLayout" type="radio" value="projects"/>
+<span aria-hidden="true" class="layout-preview"><img alt="" class="for-light" data-layout-preview="projects-light" height="330" width="272"/><img alt="" class="for-dark" data-layout-preview="projects-dark" height="330" width="272"/></span>
+<span class="layout-option-text"><b>Projects</b><em>Chats sit under their project folders.</em></span>
+</label>
+<label class="layout-option"><input id="appearanceLayoutInbox" name="appearanceSidebarLayout" type="radio" value="inbox"/>
+<span aria-hidden="true" class="layout-preview"><img alt="" class="for-light" data-layout-preview="inbox-light" height="330" width="272"/><img alt="" class="for-dark" data-layout-preview="inbox-dark" height="330" width="272"/></span>
+<span class="layout-option-text"><b>Inbox</b><em>All chats in one list, active ones on top.</em></span>
+</label>
+</div>
+</div>
+</div>
+</section>
+<section class="appearance-section">
+<header class="settings-section-head"><div><h2>Preferences</h2><p>Language and setup profiles stay independent of appearance.</p></div></header>
+<div class="settings-surface pane appearance-settings-card">
+<label class="setting" for="uiLanguage"><span class="setting-text"><b>Language</b><em>Changes the app interface immediately. Your messages stay as written.</em></span><select class="language-select" id="uiLanguage" translate="no"><option lang="de" value="de">Deutsch</option><option lang="en" value="en">English</option><option lang="es" value="es">Español</option><option lang="fr" value="fr">Français</option><option lang="pt-BR" value="pt-BR">Português (Brasil)</option><option lang="pt-PT" value="pt-PT">Português (Portugal)</option><option lang="ru" value="ru">Русский</option><option lang="tr" value="tr">Türkçe</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="ja" value="ja">日本語</option><option lang="ko" value="ko">한국어</option><option lang="zh-CN" value="zh-CN">简体中文</option><option lang="zh-TW" value="zh-TW">繁體中文</option></select></label>
+</div>
+</section>
+</div>
+</section>
+<section aria-labelledby="scheduledTitle" class="panel plugins-panel" data-panel="scheduled">
+<div class="plugins-content scheduled-index">
+<header class="plugin-page-head">
+<div><h1 id="scheduledTitle">Scheduled</h1><p id="scheduledDescription">Manage the messages scheduled in your chats.</p></div>
+<button class="btn" id="scheduledRefresh" type="button"><i aria-hidden="true" class="ico ph ph-arrow-clockwise"></i>Refresh</button>
+</header>
+<div aria-live="polite" class="scheduled-index-status" hidden="" id="scheduledStatus" role="status"></div>
+<div aria-live="polite" class="scheduled-index-list" id="scheduledList"></div>
+</div>
+</section>
+<section class="panel plugins-panel skills-panel" data-panel="skills">
+<div class="plugins-content">
+<header class="plugin-page-head"><div><h1>Skills</h1><p>Reusable instructions for the work you do in Chat On Steroids.</p></div><div class="plugin-search-actions"><label class="plugin-search"><i aria-hidden="true" class="ico ph ph-magnifying-glass"></i><input aria-label="Search skills" id="skillsSearch" placeholder="Search skills" type="search"/></label><details class="plugin-menu skill-import-menu"><summary aria-label="Import a skill" class="btn plugin-add" title="Import a skill"><i aria-hidden="true" class="ico ph ph-plus"></i></summary><div class="plugin-menu-actions"><button class="btn" id="skillsImportFolder" type="button">Import folder</button><button class="btn" id="skillsImportFile" type="button">Import SKILL.md</button><button class="btn" id="skillsImportGithub" type="button">Import from GitHub</button></div></details></div></header>
+<div class="plugin-refresh-guide pet-import-guide"><p>Import a folder, a standalone SKILL.md, or a public GitHub skill. Local skills can be linked to their GitHub source to check for updates; installing an update stays your choice.</p></div>
+<dialog aria-labelledby="skillGithubTitle" class="plugin-dialog pet-delete-dialog" id="skillGithubDialog">
+<div class="plugin-dialog-head"><h2 id="skillGithubTitle">Import from GitHub</h2><button class="btn" id="skillGithubClose" type="button">Close</button></div>
+<form class="plugin-dialog-body" id="skillGithubForm">
+<p id="skillGithubDescription">Paste a public GitHub folder link or a link to its SKILL.md. The complete skill folder will be copied to your CoS library.</p>
+<label class="plugin-field" for="skillGithubUrl"><span>GitHub URL</span><input autocomplete="url" id="skillGithubUrl" placeholder="https://github.com/owner/repo/tree/main/skill" required="" spellcheck="false" type="url"/></label>
+<p class="plugin-error" hidden="" id="skillGithubError" role="alert"></p>
+<div class="pet-delete-actions"><button class="btn" id="skillGithubCancel" type="button">Cancel</button><button class="btn btn-solid" id="skillGithubSubmit" type="submit">Import skill</button></div>
+</form>
+</dialog>
+<div class="plugin-section-head"><h2>Installed <span class="plugin-count" id="skillsCount">Loading…</span></h2><button class="btn" id="skillsRefresh" type="button"><i aria-hidden="true" class="ico ph ph-arrow-clockwise"></i>Refresh</button></div>
+<div aria-live="polite" class="pet-library-grid" id="skillsInstalled"></div>
+<section hidden="" id="skillsRecommendedSection">
+<div class="plugin-section-head"><h2>Recommended <span class="plugin-count" id="skillsRecommendedCount"></span></h2></div>
+<div aria-live="polite" class="pet-library-grid" id="skillsRecommended"></div>
+</section>
+</div>
+</section>
+<section class="panel plugins-panel pets-panel" data-panel="pets">
+<div class="plugins-content">
+<header class="plugin-page-head"><div><h1>Pets</h1><p>Your little desktop companions.</p></div><div class="plugin-search-actions"><label class="plugin-search"><i aria-hidden="true" class="ico ph ph-magnifying-glass"></i><input aria-label="Search pets" id="petsSearch" placeholder="Search pets" type="search"/></label><button aria-label="Import CoS Pet folder" class="btn plugin-add" id="petsImport" title="Import CoS Pet folder" type="button"><i aria-hidden="true" class="ico ph ph-plus"></i></button></div></header>
+<div class="plugin-refresh-guide pet-import-guide">
+<p>A compatible pet is a folder with three files.</p>
+<button class="btn" id="petsFormatGuide" type="button">What can I import?</button>
+</div>
+<dialog aria-labelledby="petFormatTitle" class="plugin-dialog" id="petFormatDialog">
+<div class="plugin-dialog-head"><h2 id="petFormatTitle">What can I import?</h2><button class="btn" id="petsFormatClose" type="button">Close</button></div>
+<div class="plugin-dialog-body pet-format-content">
+<div class="pet-format-guide-head"><p>A compatible pet is a folder with three files.</p><button class="btn" id="petsCopyInstructions" type="button">Copy instructions</button></div>
+<p class="pet-format-folder">Import the folder itself with <code>pet.json</code>, <code>atlas.png</code>, and <code>animations.json</code>. Chat On Steroids validates all three before copying the pet into your local library.</p>
+<pre id="petsFormatInstructions"></pre>
+</div>
+</dialog>
+<section hidden="" id="petsFavoritesSection">
+<div class="plugin-section-head"><h2>Favorites <span class="plugin-count" id="petsFavoritesCount"></span></h2></div>
+<div aria-live="polite" class="pet-library-grid" id="petsFavorites"></div>
+</section>
+<div class="plugin-section-head"><h2>Library <span class="plugin-count" id="petsCount">Loading…</span></h2></div>
+<div aria-live="polite" class="pet-library-grid" id="petsInstalled"></div>
+</div>
+</section>
+<section class="panel usage-panel" data-panel="usage">
+<div class="settings-page-content usage-content">
+<header class="settings-page-head">
+<h1>Usage</h1>
+<p>Model availability and the work recorded in this workspace.</p>
+</header>
+<div class="settings-surface usage-summary" id="usageSummary"></div>
+<div class="usage-sections">
+<section aria-labelledby="usageMessagesTitle" class="settings-section usage-section usage-messages">
+<header class="settings-section-head">
+<div><h2 id="usageMessagesTitle">Messages and limits</h2></div>
+<span class="workspace-section-actions"><button class="btn" id="exportUsage" type="button"><i aria-hidden="true" class="ico ph ph-download-simple"></i>Export CSV</button><button class="btn" id="refreshUsage" type="button"><i aria-hidden="true" class="ico ph ph-arrow-clockwise"></i>Refresh</button></span>
+</header>
+<div class="settings-surface usage-message-surface">
+<p class="muted usage-status" id="usageStatus" role="status">Updating usage in the background. After an update, this can take a few minutes. You can keep using the app.</p>
+<dl aria-live="polite" class="usage-message-counts" id="usageMessageCounts">
+<div class="usage-limit"><dt translate="no">GPT-5.6</dt><dd><strong id="usageMessages56" translate="no">—</strong><span class="muted">sent</span></dd></div>
+<div class="usage-limit"><dt translate="no">GPT-6</dt><dd><strong id="usageMessages6" translate="no">—</strong><span class="muted">sent</span></dd></div>
+</dl>
+<select aria-describedby="usageMessagePeriod" aria-label="Change start day" class="usage-week-start" id="usageWeekStart" title="Change start day"></select>
+<span class="sr-only" id="usageMessagePeriod"></span>
+<div id="modelUsage"><div class="usage-limits" id="usageLimits"></div></div>
+</div>
+</section>
+<section class="settings-section usage-section">
+<header class="settings-section-head">
+<div><h2>Token activity per day</h2><p id="usageHeatmapCaption">Estimated context processed per tool call · last 52 weeks</p></div>
+</header>
+<div class="settings-surface usage-heatmap-surface"><div class="usage-heatmap" id="usageHeatmap"></div></div>
+</section>
+<section class="settings-section usage-section">
+<header class="settings-section-head">
+<div><h2>Cost estimate per day</h2><p id="usageCost">Set per-model cached-input rates to compare costs.</p></div>
+</header>
+<details class="settings-surface usage-formula-panel" id="usageFormulaDetails"><summary>Edit cost formula</summary>
+<p class="muted" id="usageFormula"></p> <p class="muted">Automatic baselines use Standard short-context cached-input prices, checked 27 September 2026: <a href="https://developers.openai.com/api/docs/models/gpt-5.6-sol" rel="noopener noreferrer" target="_blank">GPT-5.6 Sol</a>, <a href="https://developers.openai.com/api/docs/models/gpt-5.6-terra" rel="noopener noreferrer" target="_blank">GPT-5.6 Terra</a>, <a href="https://developers.openai.com/api/docs/models/gpt-5.6-luna" rel="noopener noreferrer" target="_blank">GPT-5.6 Luna</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6-astra" rel="noopener noreferrer" target="_blank">GPT-6 Astra</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6-sol" rel="noopener noreferrer" target="_blank">GPT-6 Sol</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6-luna" rel="noopener noreferrer" target="_blank">GPT-6 Luna</a>, <a href="https://developers.openai.com/api/docs/models/gpt-5.5" rel="noopener noreferrer" target="_blank">GPT-5.5</a>. These are editable cost comparisons, not actual bills.</p> <label class="setting"><span class="setting-text"><b>Context times unique tool calls, divided by</b><em>Changes estimated tokens and costs.</em></span><input aria-label="Usage token divisor" id="usageDivisor" min="0.01" step="0.01" type="number" value="2"/></label> <label class="setting"><span class="setting-text"><b>Cached-input cost multiplier</b><em>Applied after each model's cached-input rate.</em></span><input aria-label="Cached-input cost multiplier" id="usageMultiplier" min="0" step="0.01" type="number" value="1.2"/></label> <div id="usageRates"></div>
+</details>
+<div class="settings-surface usage-table-stack" id="usageDays"></div>
+</section>
+</div>
+</div>
+</section>
+<section class="panel" data-panel="home">
+<div class="settings-page-content workspace-content"><header class="settings-page-head workspace-page-head"><h1>Project</h1><p>Choose the folder that the local file tools may read and edit.</p></header><section class="settings-section workspace-section"><header class="settings-section-head workspace-section-head"><div><h2>Approved project folder</h2><p>Access stays local to this browser profile and can be revoked in Chrome site settings.</p></div><button class="btn btn-solid" id="chooseProjectFolder" type="button"><i aria-hidden="true" class="ico ph ph-folder-plus"></i>Choose folder</button></header><div class="settings-surface workspace-surface"><div class="setting"><span class="setting-text"><b id="projectFolderName">No folder selected</b><em id="projectFolderPermission">File tools are unavailable until you choose a folder.</em></span><button class="btn" disabled="" id="grantProjectPermission" type="button">Grant access</button></div><div class="cos-file-tree" id="projectFileTree"></div></div></section><section class="settings-section workspace-section"><header class="settings-section-head workspace-section-head"><div><h2>Extension runtime</h2><p>Only standard ChatGPT tabs are connected.</p></div></header><div class="settings-surface workspace-surface"><div class="setting"><span class="setting-text"><b>Open ChatGPT</b><em>Open or focus an ordinary chat in a browser tab.</em></span><button class="btn btn-solid" id="projectOpenChat" type="button">Open ChatGPT</button></div></div></section></div>
+</section>
+<section class="panel setup-panel scroll" data-panel="setup">
+<div class="sheet settings-page-content">
+<div class="setup-heading settings-page-head">
+<div><h1 id="setupTitle">Setup</h1><p>Connect your workspace to ChatGPT.</p></div>
+<div aria-label="Language" class="language-tabs" role="group">
+<button aria-label="Deutsch" aria-pressed="false" data-language="de" lang="de" title="Deutsch" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 900 600"><image height="600" href="./flags/de.svg" width="900"/></svg></button>
+<button aria-label="English" aria-pressed="true" data-language="en" lang="en" title="English" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#012169"></path><path d="m0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"></path><path d="m0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"></path><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"></path><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"></path></svg></button>
+<button aria-label="Español" aria-pressed="false" data-language="es" lang="es" title="Español" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#aa151b"></path><path d="M0 10h60v20H0z" fill="#f1bf00"></path></svg></button>
+<button aria-label="Français" aria-pressed="false" data-language="fr" lang="fr" title="Français" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h20v40H0z" fill="#002395"></path><path d="M20 0h20v40H20z" fill="#fff"></path><path d="M40 0h20v40H40z" fill="#ed2939"></path></svg></button>
+<button aria-label="Português (Brasil)" aria-pressed="false" data-language="pt-BR" lang="pt-BR" title="Português (Brasil)" translate="no" type="button">
+<svg aria-hidden="true" class="language-flag" viewbox="0 0 70 49">
+<path d="M0 0h70v49H0z" fill="#009739"></path>
+<path d="M35 3.5 66.5 24.5 35 45.5 3.5 24.5Z" fill="#ffdf00"></path>
+<defs>
+<clippath id="language-br-globe"><circle cx="35" cy="24.5" r="11.2"></circle></clippath>
+<path d="M0-1.5 0.42-.48 1.5-.35.69.36.88 1.42 0 .88-.88 1.42-.69.36-1.5-.35-.42-.48Z" id="language-br-star"></path>
+</defs>
+<circle cx="35" cy="24.5" fill="#002776" r="11.2"></circle>
+<g clip-path="url(#language-br-globe)" fill="#fff">
+<use href="#language-br-star" transform="translate(35 13.8) scale(.9)"></use>
+<use href="#language-br-star" transform="translate(30 15.5) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(34 16) scale(.8)"></use>
+<use href="#language-br-star" transform="translate(39 16) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(27 18) scale(.7)"></use>
+<use href="#language-br-star" transform="translate(31 18) scale(.8)"></use>
+<use href="#language-br-star" transform="translate(36 18) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(41 18) scale(.7)"></use>
+<use href="#language-br-star" transform="translate(25 22) scale(.65)"></use>
+<use href="#language-br-star" transform="translate(29 22) scale(.8)"></use>
+<use href="#language-br-star" transform="translate(34 22) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(39 23) scale(.8)"></use>
+<use href="#language-br-star" transform="translate(45 24) scale(.65)"></use>
+<use href="#language-br-star" transform="translate(27 27) scale(.7)"></use>
+<use href="#language-br-star" transform="translate(32 27) scale(.8)"></use>
+<use href="#language-br-star" transform="translate(37 27) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(42 28) scale(.7)"></use>
+<use href="#language-br-star" transform="translate(44 30) scale(.6)"></use>
+<use href="#language-br-star" transform="translate(40 32) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(35 31) scale(.8)"></use>
+<use href="#language-br-star" transform="translate(30 31) scale(.75)"></use>
+<use href="#language-br-star" transform="translate(26 30) scale(.6)"></use>
+<use href="#language-br-star" transform="translate(33 34) scale(.65)"></use>
+<use href="#language-br-star" transform="translate(39 34) scale(.6)"></use>
+<use href="#language-br-star" transform="translate(42 31) scale(.65)"></use>
+<use href="#language-br-star" transform="translate(28 24) scale(.65)"></use>
+<use href="#language-br-star" transform="translate(37 33) scale(.6)"></use>
+</g>
+<path clip-path="url(#language-br-globe)" d="M22.7 17.1c6.8.8 16 2.5 24.8 5.1l-.7 3.2c-8.7-2.6-17.9-4.5-24.9-5.1z" fill="#fff"></path>
+</svg>
+</button>
+<button aria-label="Português (Portugal)" aria-pressed="false" data-language="pt-PT" lang="pt-PT" title="Português (Portugal)" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 900 600"><image height="600" href="./flags/pt.svg" width="900"/></svg></button>
+<button aria-label="Русский" aria-pressed="false" data-language="ru" lang="ru" title="Русский" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v13.333H0z" fill="#fff"></path><path d="M0 13.333h60v13.334H0z" fill="#0039a6"></path><path d="M0 26.667h60V40H0z" fill="#d52b1e"></path></svg></button>
+<button aria-label="Türkçe" aria-pressed="false" data-language="tr" lang="tr" title="Türkçe" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#e30a17"></path><circle cx="25" cy="20" fill="#fff" r="10"></circle><circle cx="28" cy="20" fill="#e30a17" r="8"></circle><path d="m39 13 1.6 4.8h5l-4 3 1.5 4.7-4.1-2.9-4.1 2.9 1.5-4.7-4-3h5z" fill="#fff"></path></svg></button>
+<button aria-label="Tiếng Việt" aria-pressed="false" data-language="vi" lang="vi" title="Tiếng Việt" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#da251d"></path><path d="m30 8 2.9 8.9h9.4l-7.6 5.5 2.9 8.9-7.6-5.5-7.6 5.5 2.9-8.9-7.6-5.5h9.4z" fill="#ff0"></path></svg></button>
+<button aria-label="日本語" aria-pressed="false" data-language="ja" lang="ja" title="日本語" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#fff"></path><circle cx="30" cy="20" fill="#bc002d" r="12"></circle></svg></button>
+<button aria-label="한국어" aria-pressed="false" data-language="ko" lang="ko" title="한국어" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#fff"></path><g transform="rotate(-33.69 30 20)"><path d="M22 20a8 8 0 0 1 16 0 4 4 0 0 1-8 0 4 4 0 0 0-8 0Z" fill="#cd2e3a"></path><path d="M38 20a8 8 0 0 1-16 0 4 4 0 0 1 8 0 4 4 0 0 0 8 0Z" fill="#0047a0"></path></g><g fill="#111"><g transform="translate(7 6) rotate(-34 5.5 5)"><rect height="1.8" width="11"></rect><rect height="1.8" width="11" y="4"></rect><rect height="1.8" width="11" y="8"></rect></g><g transform="translate(42 25) rotate(-34 5.5 5)"><rect height="1.8" width="4.3"></rect><rect height="1.8" width="4.3" x="6.7"></rect><rect height="1.8" width="4.3" y="4"></rect><rect height="1.8" width="4.3" x="6.7" y="4"></rect><rect height="1.8" width="4.3" y="8"></rect><rect height="1.8" width="4.3" x="6.7" y="8"></rect></g><g transform="translate(42 6) rotate(34 5.5 5)"><rect height="1.8" width="4.3"></rect><rect height="1.8" width="4.3" x="6.7"></rect><rect height="1.8" width="11" y="4"></rect><rect height="1.8" width="4.3" y="8"></rect><rect height="1.8" width="4.3" x="6.7" y="8"></rect></g><g transform="translate(7 25) rotate(34 5.5 5)"><rect height="1.8" width="11"></rect><rect height="1.8" width="4.3" y="4"></rect><rect height="1.8" width="4.3" x="6.7" y="4"></rect><rect height="1.8" width="11" y="8"></rect></g></g></svg></button>
+<button aria-label="简体中文" aria-pressed="false" data-language="zh-CN" lang="zh-CN" title="简体中文" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#de2910"></path><g fill="#ffde00"><path d="m10 5 1.8 5.5h5.7l-4.6 3.4 1.8 5.4-4.7-3.4-4.7 3.4 1.8-5.4-4.6-3.4h5.7z"></path><path d="m20 3 .7 2.1h2.2l-1.8 1.3.7 2.1L20 7.2l-1.8 1.3.7-2.1-1.8-1.3h2.2z" id="language-star"></path><use href="#language-star" transform="translate(5 5)"></use><use href="#language-star" transform="translate(5 12)"></use><use href="#language-star" transform="translate(0 17)"></use></g></svg></button>
+<button aria-label="繁體中文" aria-pressed="false" data-language="zh-TW" lang="zh-TW" title="繁體中文" translate="no" type="button"><svg aria-hidden="true" class="language-flag" viewbox="0 0 60 40"><path d="M0 0h60v40H0z" fill="#fe0000"></path><path d="M0 0h30v20H0z" fill="#000095"></path><path d="m15 2 1.1 3.7 2.9-2.6-.9 3.8 3.8-.9-2.6 2.9L23 10l-3.7 1.1 2.6 2.9-3.8-.9.9 3.8-2.9-2.6L15 18l-1.1-3.7-2.9 2.6.9-3.8-3.8.9 2.6-2.9L7 10l3.7-1.1-2.6-2.9 3.8.9-.9-3.8 2.9 2.6z" fill="#fff"></path><circle cx="15" cy="10" fill="#000095" r="4.5"></circle><circle cx="15" cy="10" fill="#fff" r="3.5"></circle></svg></button>
+</div>
+</div>
+<div class="setup-track">
+<nav aria-label="Setup steps" class="setup-rail">
+<ol>
+<li><button data-rail-step="browser" type="button"><span aria-hidden="true" class="setup-rail-mark"><i class="ico ph ph-check"></i></span><span class="setup-rail-label">Browser</span></button></li>
+<li><button data-rail-step="folder" type="button"><span aria-hidden="true" class="setup-rail-mark"><i class="ico ph ph-check"></i></span><span class="setup-rail-label">Folder</span></button></li>
+<li><button data-rail-step="access" type="button"><span aria-hidden="true" class="setup-rail-mark"><i class="ico ph ph-check"></i></span><span class="setup-rail-label">Access</span></button></li>
+<li></li>
+<li></li>
+<li></li>
+<li></li>
+<li class="setup-rail-ready"><button data-rail-step="ready" type="button"><span aria-hidden="true" class="setup-rail-mark"><i class="ico ph ph-check"></i></span><span class="setup-rail-label">Ready</span></button></li>
+</ol>
+</nav>
+<div aria-labelledby="setupTitle" aria-valuemax="4" aria-valuemin="0" aria-valuenow="0" class="setup-progress" id="setupProgress" role="progressbar">
+<span class="setup-progress-text" id="setupProgressText"></span>
+</div>
+</div>
+<ol class="wizard" id="wizard">
+<li class="step" data-step="browser">
+<div class="step-mark"><i aria-hidden="true" class="ico tick ph ph-check"></i></div>
+<div class="step-body browser-setup">
+<div class="browser-setup-header">
+<ol aria-label="Connect your ChatGPT" class="browser-phases">
+<li aria-current="step" id="browserPhaseExtension"><span aria-hidden="true" class="phase-number" translate="no">A</span><span>Install the extension</span></li>
+<li id="browserPhaseLocation"><span aria-hidden="true" class="phase-number" translate="no">B</span><span>Where ChatGPT runs</span></li>
+</ol>
+<div class="browser-picker">
+<p class="step-lead">Choose your browser.</p>
+<div aria-label="Browser" class="browser-segments" role="radiogroup">
+<button aria-checked="true" data-external-browser="chrome" role="radio" type="button"><img alt="" src="./browser-icons/chrome.svg"/><span translate="no">Chrome</span></button>
+</div>
+</div>
+<h3 id="browserExtensionTitle" tabindex="-1">Connect your browser</h3>
+</div>
+<section aria-labelledby="browserExtensionTitle" class="browser-stage" id="browserExtensionStage">
+<div class="browser-stage-copy">
+<ol class="browser-install-steps">
+<li data-install-engine="chromium"><div><b id="extensionStepOpen">Open the extensions page</b><button class="btn btn-quiet" id="openExtensionSettings" type="button"><span id="setupExtensionAddress" translate="no">chrome://extensions</span><i aria-hidden="true" class="ico ph ph-copy"></i></button>
+<p id="extensionStepOpenHint">Click the address to copy it, then paste it into the address bar and press Enter.</p></div></li>
+<li data-install-engine="chromium"><div><b id="extensionStepDev">Turn on Developer mode</b><p hidden="" id="extensionStepDevWhere"></p>
+<figure class="ext-figure" id="extensionPictureDev"><img alt="Chrome extensions page with Developer mode enabled" loading="lazy" src="./setup-images/chrome-dev.webp"/></figure></div></li>
+<li data-install-engine="chromium"><div><b id="extensionStepLoad">Click Load unpacked and choose the extracted extension folder.</b>
+<figure class="ext-figure" id="extensionPictureLoad"><img alt="Chrome Load unpacked control" loading="lazy" src="./setup-images/chrome-load.webp"/></figure></div></li>
+<li><div><b id="extensionStepChatGpt">Open ChatGPT in your browser</b><button class="btn btn-quiet" id="openChatGptBrowser" type="button"><span>Open ChatGPT</span><i aria-hidden="true" class="ico ph ph-arrow-square-out"></i></button></div></li>
+</ol>
+<details class="extension-help"><summary><svg aria-hidden="true" class="disclosure-chevron details-chevron" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Need help?</summary><div class="extension-meta"><p class="extension-folder" id="extensionPath">Select the extracted folder that contains manifest.json.</p><button class="btn btn-quiet" data-release-url="https://github.com/Egor09390/chat-on-steroids-mv3/releases/latest/download/chat-on-steroids-mv3.zip" id="bridgeDownload" type="button">Download extension ZIP</button><p class="muted" id="bridgeState"></p></div></details>
+</div>
+<div class="browser-stage-footer">
+<div aria-live="polite" class="status-banner" data-tone="wait" id="extensionStatusBox" role="status"><span class="status-banner-title" id="extensionStatus"></span><span class="status-banner-detail" id="extensionSetupDetail"></span></div>
+<button class="btn step-next" disabled="" id="browserContinue" type="button"><span>Continue</span><i aria-hidden="true" class="ico ph ph-arrow-right"></i></button>
+</div>
+</section>
+<section aria-labelledby="browserLocationTitle" class="browser-stage" hidden="" id="browserLocationStage">
+<div class="browser-stage-copy">
+<h3 id="browserLocationTitle" tabindex="-1">Connect to ChatGPT in this browser</h3>
+<p class="step-lead">You can change this later in Settings.</p>
+<div aria-label="ChatGPT browser" class="browser-choice" role="radiogroup">
+<button class="browser-option" data-browser-choice="extension" id="useExtensionBrowser" role="radio" type="button"><img alt="" id="setupExternalIcon" src="./browser-icons/chrome.svg"/><b>In your browser</b><em id="setupExternalLabel"></em></button>
+</div>
+<div class="browser-action" data-browser-variant="extension"><button class="btn btn-solid" id="openSelectedChatGpt" type="button"><i aria-hidden="true" class="ico ph ph-sign-in"></i><span>Sign in to ChatGPT</span></button><span class="status-pill" data-tone="off" id="externalBrowserState" role="status"></span></div>
+<button class="btn step-back browser-back" id="browserBack" type="button"><i aria-hidden="true" class="ico ph ph-arrow-left"></i><span>Back</span></button>
+</div>
+<div class="setup-guide" data-browser-variant="extension" data-setup-guide="external-browser"></div>
+</section>
+</div>
+</li>
+<li class="step" data-step="folder">
+<div class="step-mark">
+<i aria-hidden="true" class="ico tick ph ph-check"></i>
+</div>
+<div class="step-body">
+<h3>Pick a folder to share</h3>
+<p class="step-lead">ChatGPT can only work inside the folders you share.</p>
+<ul class="folder-list" id="wizFolders"></ul>
+<div class="step-actions">
+<button class="btn step-link" id="wizManageFolders" type="button">Manage folders</button>
+</div>
+<div class="step-art connect-art">
+<button aria-label="Choose project folder" class="connect-toggle" data-tone="off" id="wizAddFolder" type="button">
+<span aria-hidden="true" class="connect-ring"><svg class="setup-folder-icon" fill="none" viewbox="0 0 48 48"><path d="M6 15V11a3 3 0 0 1 3-3h10l5 6h15a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V15Z"></path><path d="M6 18h36M24 24v10m-5-5h10"></path></svg></span>
+<span class="connect-label">Add</span>
+</button>
+</div>
+</div>
+</li>
+<li class="step" data-step="access">
+<div class="step-mark">
+<i aria-hidden="true" class="ico tick ph ph-check"></i>
+</div>
+<div class="step-body">
+<h3 id="accessTitle">Choose what ChatGPT can do</h3>
+<p class="step-lead">Only inside the folders you share. You can change it later in Workspace.</p>
+<p class="hint is-warn" hidden="" id="accessRecovered">The settings file could not be read, so the app started in read-only mode. Choose access again.</p>
+<div aria-labelledby="accessTitle" class="browser-choice access-choice" role="radiogroup">
+<button class="browser-option" data-access="files" role="radio" type="button"><i aria-hidden="true" class="ico ph ph-folder"></i><b>Project files</b><em>Read and edit files only inside the folder you approve.</em></button>
+<button class="browser-option" data-access="read" role="radio" type="button"><i aria-hidden="true" class="ico ph ph-eye"></i><b>Read only</b><em>Read and search files. ChatGPT can't change anything or run commands.</em></button>
+</div>
+<p class="hint" hidden="" id="accessNote"></p>
+<details class="setup-optional access-fine" id="accessFine">
+<summary><svg aria-hidden="true" class="disclosure-chevron details-chevron" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Fine-tune permissions</summary>
+<div id="accessFineSlot"></div>
+</details>
+</div>
+</li>
+<li class="step step-ready" data-step="ready">
+<div class="step-mark">
+<i aria-hidden="true" class="ico tick ph ph-check"></i>
+</div>
+<div class="step-body">
+<div class="ready-hero">
+<span aria-hidden="true" class="ready-badge"><i class="ph ph-check"></i></span>
+<div>
+<h3 id="readyTitle">You’re all set!</h3>
+<p class="step-lead" id="readyLead">The extension is ready. Open a standard ChatGPT chat and start a task.</p>
+</div>
+</div>
+<ul class="ready-checks" id="readyChecks"></ul>
+<div class="step-actions">
+<button class="btn btn-solid" id="readyStart" type="button"><i aria-hidden="true" class="ico ph ph-chat-circle"></i>Start a chat</button>
+</div>
+</div>
+</li>
+</ol>
+<details class="advanced">
+<summary>
+<svg aria-hidden="true" class="disclosure-chevron sum-chev" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+                Advanced — method, program, startup
+              </summary>
+<div class="field">
+<label class="inline" hidden="" id="startAtLoginRow"><input id="startAtLogin" type="checkbox"/> Start Chat On Steroids when I sign in</label>
+<label class="inline"><input id="autoConnect" type="checkbox"/> Connect automatically at startup</label>
+<label class="inline"><input id="minimizeToTray" type="checkbox"/> <span id="minimizeToTrayCopy">Keep running when closed</span></label>
+</div>
+</details>
+</div>
+</section>
+<section class="panel is-active" data-panel="chat">
+<section class="card is-session">
+<header class="chat-head">
+<span id="chatTitle">New chat</span>
+<span class="chat-project-context" hidden="" id="chatProjectContext">
+<span aria-hidden="true">/</span>
+<span id="chatProjectName"></span>
+</span>
+<button class="chat-branch-origin" hidden="" id="chatBranchOrigin" type="button"></button>
+<button aria-expanded="false" aria-haspopup="menu" class="chat-bookmarks" hidden="" id="chatBookmarks" type="button">
+<i aria-hidden="true" class="ico ph ph-bookmark-simple"></i>
+<span class="chat-bookmarks-count">0</span>
+</button>
+<span class="mark"><svg class="ico" viewbox="0 0 24 24"><use href="#i-mark"></use></svg></span>
+<span class="title">
+<span data-app-display-name="">Chat On Steroids</span>
+<span id="headerSub">Not set up yet</span>
+</span>
+<span class="state">
+<button class="btn btn-install" hidden="" id="installUpdate" type="button">
+<i aria-hidden="true" class="ico ph ph-lightning"></i>
+<span>Install update</span>
+</button>
+</span>
+</header>
+<button hidden="" id="chatSettingsBtn" type="button">Chat settings</button>
+<div class="subhead">
+<span class="seg" hidden="" id="chatView">
+<button class="is-sel" data-view="timeline" type="button">Timeline</button>
+<button data-view="compact" type="button">Handoff</button>
+</span>
+<span class="subhead-note" id="chatState"></span>
+<div aria-label="Find in chat" class="chat-find" hidden="" id="chatFind" role="search">
+<i aria-hidden="true" class="ico ph ph-magnifying-glass"></i>
+<input aria-label="Find in chat" autocomplete="off" id="chatFindField" placeholder="Find in chat" spellcheck="false" type="text"/>
+<span aria-live="polite" class="chat-find-count" id="chatFindCount"></span>
+<button aria-label="Previous match" class="btn btn-icon" id="chatFindPrev" title="Previous match" type="button"><i aria-hidden="true" class="ico ph ph-caret-up"></i></button>
+<button aria-label="Next match" class="btn btn-icon" id="chatFindNext" title="Next match" type="button"><i aria-hidden="true" class="ico ph ph-caret-down"></i></button>
+<button aria-label="Close" class="btn btn-icon" id="chatFindClose" title="Close" type="button"><i aria-hidden="true" class="ico ph ph-x"></i></button>
+</div>
+</div>
+<div class="scroll" id="chatBody">
+<div class="view" data-view="timeline" id="timelineContent">
+<div class="seg" hidden="" id="chatAgentFilter"></div>
+<div id="timeline"></div>
+<div aria-live="polite" class="input-queue" id="inputQueue"></div>
+<p class="empty" id="timelineEmpty">
+<svg class="ico welcome-mark" viewbox="0 0 24 24"><use href="#i-mark"></use></svg><span>What would you like to build?</span>
+</p>
+</div>
+<div class="view" data-view="compact" hidden="">
+<div class="pane">
+<h3 hidden="" id="handoffHead">
+                    Latest handoff
+                    <button class="btn" hidden="" id="copyHandoff" type="button">
+<i aria-hidden="true" class="ico ph ph-copy"></i>Copy
+                    </button>
+</h3>
+<div id="handoffBox"></div>
+</div>
+</div>
+<div class="view settings-page-content automation-content" data-agents-current="goal" data-view="settings" hidden="">
+<header class="settings-page-head automation-page-head" data-agents-page="goal"><div><h1>Goal &amp; Loop</h1><p>How chats keep going on their own, and what the app says when it continues.</p></div></header>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Unfinished answers</h2><p>When a chat stops mid-answer, the app can continue it for you.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+<label class="setting">
+<span class="setting-text">
+<b>Automatically recover unfinished answers</b>
+<em>Continue an interrupted answer when the app can verify the unfinished turn.</em>
+</span>
+<input id="autoContinue" type="checkbox"/>
+</label>
+<details class="setting-timing"><summary><svg aria-hidden="true" class="disclosure-chevron sum-chev" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Recovery timing details</summary><p>Recover unfinished answers, including in Goal and Loop. Reload after 2 minutes without progress (Pro: 10). If still generating, wait 1 more minute (Pro: 5), then stop and send. A final answer selects Goal or Loop instead of Continue. Undelivered steps get at most three page reloads (after 2, 5, and 10 minutes); recovery then stops visibly while the original pending work remains saved.</p></details>
+<div class="setting">
+<span class="setting-text">
+<b>Continue prompt</b>
+<em>Your own words for the automatic Continue that recovers an unfinished answer. The app still adds a note to check work already done. Fresh turns keep their own message.</em>
+</span>
+<button class="btn" id="customContinueEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="customContinuePanel">
+<label for="customContinue">Continue prompt</label>
+<textarea dir="auto" id="customContinue" rows="3" spellcheck="false"></textarea>
+<p class="hint">Saved when you leave the editor. Leave it empty to use the built-in phrases.</p>
+<div class="step-actions">
+<button class="btn" id="customContinueReset" type="button">Restore default</button>
+</div>
+</div>
+<div class="setting"><span class="setting-text"><b id="rotateTurnMinutesTitle">Start a fresh turn after</b><em>Long work continues in a new turn with an automatic Continue, right after a tool result. Shorter turns break less often. Also in Goal and Loop chats; not with Pro models or in sub-agents’ own chats.</em></span><select aria-labelledby="rotateTurnMinutesTitle" id="rotateTurnMinutes"><option value="0">Off</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select></div>
+<label class="setting"><span class="setting-text"><b>Stop and continue when ChatGPT offers no Send</b><em>Some chats show only Stop at a tool result, so the fresh turn's Continue can't be sent there. After that happens twice in a turn, the app stops the turn right after a result and sends the Continue once the stop shows. Goal and Loop stay on, and a step that arrives meanwhile is not run.</em></span><input id="rotateStopFallback" type="checkbox"/></label>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Goal</h2><p>What Goal checks before it calls a task done.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+<label class="setting"><span class="setting-text"><b>Review Goal completion</b><em>When Goal reports completion without proof, the result stays unverified and the reply stays pending. Session finish keeps its hold active, asks the model to keep the turn open, and may notify you. Off by default.</em></span><input id="finishHoldOnStop" type="checkbox"/></label>
+<div class="setting"><label class="setting-text" for="goalReviewer"><b>Review each Goal step's changes</b><em>A reviewer worker checks each Goal step's edits; its findings go into the next step. Uses more of your ChatGPT usage and covers only edits made with the edit tools.</em></label><select id="goalReviewer"></select></div>
+<div class="setting" hidden="" id="goalReviewerWorkersRow"><span class="setting-text"><b>Sub-agents are off</b><em>The reviewer runs as a worker chat, so it needs Sub-agents. Nothing is reviewed until they are on.</em></span><button class="btn" id="goalReviewerWorkers" type="button">Turn on Sub-agents</button></div>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Loop</h2><p>Where Loop writes its next message.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Models for Goal, Loop and Plan</h2><p>The ChatGPT model that writes their messages and plans.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+<div class="setting"><span class="setting-text"><b>Goal, Loop and Plan model</b><em>Model for ChatGPT-generated messages and plans.</em></span><select aria-label="Goal, Loop and Plan model" id="helperModel"></select></div>
+<div class="setting"><span class="setting-text"><b>Goal, Loop and Plan reasoning</b><em>Used with the ChatGPT model above; independent from API reasoning.</em></span><select aria-label="Goal, Loop and Plan reasoning" id="helperReasoning"></select></div>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Handoffs</h2><p>What Compact &amp; Resume carries over.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+<label class="setting"><span class="setting-text"><b>Include tool details in handoffs</b><em>Compact &amp; Resume briefs keep tool calls and their results. Goal and Loop always read only your messages and the assistant's updates and answers.</em></span><input id="goalIncludeToolCalls" type="checkbox"/></label>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Keep the turn open</h2><p>What happens near the end of a long turn.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+<label class="setting"><span class="setting-text"><b>Session finish</b><em>Holds the turn open near its end so the next step arrives in the same turn. Goal and Loop use it with GPT-6 Pro, Loop also with older Pro models; other models only when your message asks. Turning it on changes the Core plugin's tools, so ChatGPT needs a plugin refresh (automatic after 20 seconds with Automatic plugin refresh).</em></span><input id="finishTool" type="checkbox"/></label>
+<div class="setting"><span class="setting-text"><b id="finishLeadMinutesTitle">Requested notice</b><em>How long before its end the model should hold the turn. A request to the model, not a guaranteed countdown.</em></span><select aria-labelledby="finishLeadMinutesTitle" id="finishLeadMinutes"><option value="3">3 minutes</option><option value="5">5 minutes</option></select></div>
+<p class="muted">When the model ends the turn this way with Goal or Loop on in this chat, the next step is written from that prompt and response source. Otherwise you get a notification.</p>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="goal"><div><h2 class="settings-section-title">Continuation prompts</h2><p>Shape what Compact &amp; Resume keeps and how Goal and Loop write their next instruction.</p></div></header>
+<div class="settings-surface pane" data-agents-page="goal">
+<div class="setting">
+<span class="setting-text">
+<b>Handoff prompt</b>
+<em>Controls what Compact &amp; Resume preserves in the brief. Continuation identity and recovery rules stay fixed.</em>
+</span>
+<button class="btn" id="handoffPromptEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="handoffPromptPanel">
+<label for="handoffPrompt">Handoff prompt</label>
+<textarea dir="auto" id="handoffPrompt" rows="14" spellcheck="false"></textarea>
+<p class="hint">Saved when you leave the editor. This changes brief content only; Compact &amp; Resume protocol framing remains fixed.</p>
+<div class="step-actions">
+<button class="btn" id="handoffPromptReset" type="button">Restore default</button>
+</div>
+</div>
+<div class="setting">
+<span class="setting-text">
+<b>Goal prompt, no task</b>
+<em>Reads the goal from your messages and stops when it is complete.</em>
+</span>
+<button class="btn" id="goalPromptEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="goalPromptPanel">
+<label for="goalPrompt">Goal prompt, no task</label>
+<textarea dir="auto" id="goalPrompt" rows="14" spellcheck="false"></textarea>
+<p class="hint">Saved when you leave the editor. Keep <code>NO_REPLY</code> as the exact stop response.</p>
+<div class="step-actions">
+<button class="btn" id="goalPromptReset" type="button">Restore default</button>
+</div>
+</div>
+<div class="setting">
+<span class="setting-text">
+<b>Goal prompt, with a task</b>
+<em>Uses the objective saved in the chat controls. Stops when every requirement is met.</em>
+</span>
+<button class="btn" id="goalObjectivePromptEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="goalObjectivePromptPanel">
+<label for="goalObjectivePrompt">Goal prompt, with a task</label>
+<textarea dir="auto" id="goalObjectivePrompt" rows="14" spellcheck="false"></textarea>
+<p class="hint">Saved when you leave the editor. Keep <code>NO_REPLY</code> as the exact stop response.</p>
+<div class="step-actions">
+<button class="btn" id="goalObjectivePromptReset" type="button">Restore default</button>
+</div>
+</div>
+<div class="setting">
+<span class="setting-text">
+<b>Loop prompt</b>
+<em>Writes the next instruction after each answer, until you turn Loop off.</em>
+</span>
+<button class="btn" id="goalLoopPromptEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="goalLoopPromptPanel">
+<label for="goalLoopPrompt">Loop prompt</label>
+<textarea dir="auto" id="goalLoopPrompt" rows="14" spellcheck="false"></textarea>
+<p class="hint">Saved when you leave the editor. There is no stop response here - the app refuses one and asks again.</p>
+<div class="step-actions">
+<button class="btn" id="goalLoopPromptReset" type="button">Restore default</button>
+</div>
+</div>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="models"><div><h2 class="settings-section-title">ChatGPT models</h2><p>Choose the default model and reasoning for new chats and sub-agents, from what your account offers.</p></div></header>
+<div class="settings-surface pane" data-agents-page="models">
+<div class="setting"><span class="setting-text"><b>Available ChatGPT models</b><em id="chatModelStatus">Read model choices from your account.</em></span><button class="btn" id="refreshChatModels" type="button">Refresh</button></div>
+<div class="setting"><span class="setting-text"><b id="defaultChatModelTitle">Default new-chat model</b><em>Used when you start a new chat. A chat you continue keeps its own model.</em></span><select aria-labelledby="defaultChatModelTitle" id="defaultChatModel"><option value="">Automatic</option></select></div>
+<div class="setting"><span class="setting-text"><b id="defaultChatReasoningTitle">Default new-chat reasoning</b><em>Used with the ordinary chat model above; workers and helpers keep their own defaults.</em></span><select aria-labelledby="defaultChatReasoningTitle" id="defaultChatReasoning"><option value="">Automatic</option></select></div>
+<div class="setting"><span class="setting-text"><b id="workerModelTitle">Default sub-agent model</b><em>Used when a sub-agent starts. The app checks it in ChatGPT first.</em></span><select aria-labelledby="workerModelTitle" id="workerModel"><option disabled="" value="">No observed choices</option></select></div>
+<div class="setting"><span class="setting-text"><b id="workerReasoningTitle">Default sub-agent reasoning</b><em>Used with the sub-agent model above.</em></span><select aria-labelledby="workerReasoningTitle" id="workerReasoning"><option disabled="" value="">No observed choices</option></select></div>
+</div>
+<header class="settings-page-head automation-page-head" data-agents-page="workers"><div><h1>Workers</h1><p>How many sub-agents work at once, and how they recover.</p></div></header>
+<header class="settings-section-head automation-section-head" data-agents-page="workers"><div><h2 class="settings-section-title">Workers &amp; recovery</h2><p>Set worker limits and which chats can resume after interruptions.</p></div></header>
+<div class="settings-surface pane" data-agents-page="workers">
+<div class="setting">
+<span class="setting-text">
+<b id="chatsAtOnceTitle">Chats working at once</b>
+<em>At most this many chats work at the same time, sub-agents included. Messages the app sends by itself wait their turn; a message you send always goes out.</em>
+</span>
+<select aria-labelledby="chatsAtOnceTitle" id="chatsAtOnce"><option value="0">Off</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+</div>
+<div class="setting">
+<span class="setting-text">
+<b id="maWorkersTitle">Sub-agent workers</b>
+<em>The most sub-agent chats one chat may run at once. Needs the browser extension to be connected.</em>
+</span>
+<input aria-labelledby="maWorkersTitle" class="num" id="maWorkers" max="8" min="1" step="1" type="number"/>
+</div>
+<div class="setting">
+<span class="setting-text">
+<b id="globalMaWorkersTitle">Workers across all chats</b>
+<em>The most workers that may run at once over all your chats together. 0 means no extra limit; each chat still keeps the limit above.</em>
+</span>
+<input aria-labelledby="globalMaWorkersTitle" class="num" id="globalMaWorkers" max="64" min="0" step="1" type="number"/>
+</div>
+<label class="setting">
+<span class="setting-text">
+<b>Recover other chats’ tabs</b>
+<em>Restore missing or unresponsive work chats. Goal and Loop chats recover automatically.</em>
+</span>
+<input id="recoverAgentTabs" type="checkbox"/>
+</label>
+<label class="setting">
+<span class="setting-text">
+<b>Wait for sub-agents</b>
+<em>Goal and Loop wait until this chat's workers have reported before taking their next step, so they decide with the results. Messages you type or queue are sent as usual.</em>
+</span>
+<input id="waitForSubAgents" type="checkbox"/>
+</label>
+<label class="setting">
+<span class="setting-text">
+<b>End background processes of workers asleep for more than 30 minutes</b>
+<em>The worker chat and its history stay reusable. Each cleanup is noted in that worker's transcript.</em>
+</span>
+<input id="endSleepingWorkerProcesses" type="checkbox"/>
+</label>
+<label class="setting">
+<span class="setting-text">
+<b>Archive worker chats in ChatGPT when their task is done</b>
+<em>A couple of minutes after a worker reports its task done, its chat is archived in ChatGPT and leaves your chat list. If the main chat gives that worker more work, the app restores its chat first. Chats of cleared workers are archived too. You can restore any of them from ChatGPT's settings; this app keeps its transcript. Nothing is deleted.</em>
+</span>
+<input id="archiveWorkerChats" type="checkbox"/>
+</label>
+<div id="swarmList"></div>
+<div class="step-actions">
+<button class="btn" id="swarmReset" type="button">Clear workers</button>
+</div>
+</div>
+<header class="settings-page-head automation-page-head" data-agents-page="tools"><div><h1>Tools &amp; access</h1><p>Which chats may use this computer's tools, what Skills do, and how ChatGPT talks and writes.</p></div></header>
+<header class="settings-section-head automation-section-head" data-agents-page="tools"><div><h2 class="settings-section-title">Chat access</h2><p>Which chats may use this computer's tools.</p></div></header>
+<div class="settings-surface pane" data-agents-page="tools">
+<label class="setting">
+<span class="setting-text">
+<b>Allow unattributed calls</b>
+<em>Lets tools run, including computer use, file editing and JavaScript, even when the app can’t tell which chat called them. Sub-agents and other chat actions still need a known chat. These calls are listed under Unattributed activity.</em>
+</span>
+<input id="allowUnattributedCalls" type="checkbox"/>
+</label>
+<label class="setting">
+<span class="setting-text">
+<b>Trust only selected chats</b>
+<em>Only chats you trust can use this computer's tools. Existing chats start untrusted: open a chat's ⋯ menu in the sidebar and choose Trust chat. Workers and resumed chats follow the chat they came from. Calls the app can't link to a chat are refused.</em>
+</span>
+<input id="strictChatAllowlist" type="checkbox"/>
+</label>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="tools"><div><h2 class="settings-section-title">Skills</h2><p>Choose whether imported Skills can be matched to ordinary messages.</p></div></header>
+<div class="settings-surface pane" data-agents-page="tools">
+<label class="setting"><span class="setting-text"><b>Auto-select Skills</b><em>Match one imported Skill by its exact name in the message, not by topic. Explicit Skill choices always win.</em></span><input id="autoSelectSkills" type="checkbox"/></label>
+</div>
+<header class="settings-section-head automation-section-head" data-agents-page="tools"><div><h2 class="settings-section-title">Chat instructions</h2><p>How ChatGPT talks and writes in new chats. Its tools, permissions and workers stay fixed.</p></div></header>
+<div class="settings-surface pane" data-agents-page="tools">
+<div class="setting">
+<span class="setting-text">
+<b>Personality</b>
+<em>Its tone and manner with you.</em>
+</span>
+<button class="btn" id="chatPersonalityEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="chatPersonalityPanel">
+<label for="chatPersonality">Personality</label>
+<textarea class="is-content-sized" dir="auto" id="chatPersonality" rows="3" spellcheck="false"></textarea>
+<p class="hint chat-style-state" id="chatPersonalityState" role="status"></p>
+<p class="hint">Saved when you leave the editor and used from the next new chat. Leave it empty to send no personality at all.</p>
+<div class="step-actions">
+<button class="btn" id="chatPersonalityReset" type="button">Restore default</button>
+</div>
+</div>
+<div class="setting">
+<span class="setting-text">
+<b>Writing style</b>
+<em>How it writes answers, technical explanations and pull request descriptions.</em>
+</span>
+<button class="btn" id="chatWritingStyleEdit" type="button">Edit prompt</button>
+</div>
+<div class="field goal-prompt" hidden="" id="chatWritingStylePanel">
+<label for="chatWritingStyle">Writing style</label>
+<textarea class="is-content-sized" dir="auto" id="chatWritingStyle" rows="3" spellcheck="false"></textarea>
+<p class="hint chat-style-state" id="chatWritingStyleState" role="status"></p>
+<p class="hint">Saved when you leave the editor and used from the next new chat. Leave it empty to send no writing style at all.</p>
+<div class="step-actions">
+<button class="btn" id="chatWritingStyleReset" type="button">Restore default</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="composer-dock" id="composerDock"><div class="composer-dock-body"><div aria-live="polite" class="sr-only" hidden="" id="backgroundExecLiveStatus" role="status"></div><div class="background-exec-list" hidden="" id="backgroundExecList" role="list"></div><section class="user-requests" hidden="" id="userRequests"></section><section aria-label="Agent task plan" class="agent-plan" hidden="" id="agentPlan"></section><div class="branch-draft" hidden="" id="branchDraft" role="status"></div><div class="edit-draft" hidden="" id="editDraft" role="status"></div><div hidden="" id="recoveryStatus" role="status"></div><div aria-label="Plan stages" hidden="" id="taskPlanPreview"></div><div aria-label="Queued tasks" hidden="" id="finishQueue"></div><div class="schedule-line" hidden="" id="scheduleLine" role="status"><i aria-hidden="true" class="ico ph ph-clock"></i><span id="scheduleLineText"></span><button class="dock-action" id="scheduleLinePause" type="button"></button><button class="dock-action" id="scheduleLineEdit" type="button"></button></div><div hidden="" id="activeGoalRow"></div><div class="tour-offer" hidden="" id="tourOffer" role="status"><span>New here? Take a 1-minute tour.</span><button class="btn btn-quiet" id="tourOfferYes" type="button">Show me</button><button class="btn btn-quiet" id="tourOfferNo" type="button">No thanks</button></div></div></div>
+<form class="composer" id="composer">
+<div aria-label="Skills" class="skill-autocomplete" hidden="" id="skillPicker"></div>
+<div aria-label="Selected skills" class="composer-selected-skills" hidden="" id="composerSelectedSkills"></div>
+<label class="sr-only" for="chatInput">Message ChatGPT</label>
+<div class="composer-images" hidden="" id="composerImages"></div><textarea dir="auto" id="chatInput" placeholder="Ask anything…" rows="1"></textarea>
+<div class="composer-toolbar">
+<div class="composer-primary-controls">
+<details class="composer-menu" id="composerSettings">
+<summary title="Chat mode"><i aria-hidden="true" class="ico ph ph-chat-circle" id="composerModeIcon"></i><span id="composerModeLabel">Normal</span><svg aria-hidden="true" class="disclosure-chevron dropdown-chevron picker-chevron" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg></summary>
+<div class="composer-popover">
+<div aria-label="Chat mode" class="automation-switch" id="automationSwitch" role="radiogroup">
+<button aria-checked="true" data-mode="off" role="radio" type="button"><i aria-hidden="true" class="ico ph ph-chat-circle"></i><span class="mode-copy"><span>Normal</span><small>One request, without automatic continuation.</small></span><i aria-hidden="true" class="ico ph ph-check mode-check"></i></button>
+<div class="mode-option"><button aria-checked="false" data-mode="goal" role="radio" type="button"><i aria-hidden="true" class="ico ph ph-target"></i><span class="mode-copy"><span>Goal</span><small>Continue until this objective is satisfied.</small></span><i aria-hidden="true" class="ico ph ph-check mode-check"></i></button><button aria-label="Edit task" class="mode-edit" data-edit-mode="goal" data-keep-menu="true" title="Edit task" type="button"><i aria-hidden="true" class="ico ph ph-pencil-simple"></i></button></div>
+<div class="mode-option"><button aria-checked="false" data-mode="loop" role="radio" type="button"><i aria-hidden="true" class="ico ph ph-arrows-clockwise"></i><span class="mode-copy"><span>Loop</span><small>Keep working within the brief until paused.</small></span><i aria-hidden="true" class="ico ph ph-check mode-check"></i></button><button aria-label="Edit task" class="mode-edit" data-edit-mode="loop" data-keep-menu="true" title="Edit task" type="button"><i aria-hidden="true" class="ico ph ph-pencil-simple"></i></button></div>
+</div><button aria-controls="sessionControls" aria-expanded="false" class="context-action" id="cosGoalSettings" type="button"><i aria-hidden="true" class="ico ph ph-pencil-simple"></i><span>Goal details</span></button><select aria-label="Chat automation" hidden="" id="chatAutomation"><option value="off">Off</option><option value="goal">Goal</option><option value="loop">Loop</option></select>
+<label hidden="" id="loopDeliveryRow">When to continue<select id="loopDelivery"><option value="finish">Session Finish only</option><option value="after-turn">Also after the turn</option></select></label>
+<div hidden="" id="sessionControls">
+<div class="session-controls-menu">
+<label for="sessionObjective">This chat's goal</label>
+<textarea dir="auto" id="sessionObjective" maxlength="16000" placeholder="Optional. Leave empty to work toward what you asked in this chat." rows="3"></textarea>
+<button data-keep-menu="true" id="saveSessionObjective" type="button"><i aria-hidden="true" class="ico ph ph-check"></i><span>Save task</span></button>
+<select aria-label="Goal behavior" hidden="" id="sessionObjectiveMode"><option value="goal">Goal · stop when complete</option><option value="loop">Loop · keep going</option></select>
+<button hidden="" id="queueAtFinish" type="button"><i aria-hidden="true" class="ico ph ph-clock"></i><span>Queue at Session finish</span></button>
+</div>
+</div>
+</div>
+</details>
+<button aria-describedby="dictationStatus" aria-label="Start dictation" aria-pressed="false" class="composer-dictation-button" data-state="idle" disabled="" hidden="" id="dictationButton" title="Start dictation" type="button"><i aria-hidden="true" class="ico ph ph-microphone"></i><span aria-hidden="true" class="dictation-recording-dot"></span></button>
+</div>
+<div class="context-meter" id="contextMeter">
+<span aria-live="polite" class="sr-only" id="contextMeterNotice" role="status"></span>
+<button aria-controls="contextMeterInfo" aria-describedby="contextMeterNotice" aria-expanded="false" aria-label="Estimated session context" id="contextMeterButton" type="button">
+<svg aria-hidden="true" viewbox="0 0 16 16"><circle class="context-track" cx="8" cy="8" r="6"></circle><circle cx="8" cy="8" id="contextMeterArc" r="6" stroke-dasharray="0 37.7"></circle></svg><span aria-hidden="true" id="contextMeterCompact"></span>
+</button>
+<div aria-label="Session context · estimated" id="contextMeterInfo" role="dialog">
+<dl class="context-data"><dt>This chat (estimate)</dt><dd id="contextTokens"></dd><dt id="contextLimitLabel">Large-chat warning at</dt><dd id="contextLimit"></dd><dt>Filled</dt><dd id="contextPercent"></dd><dt>Compacts automatically at</dt><dd id="contextThreshold"></dd></dl>
+<div aria-label="Estimated session context" aria-valuemax="100" aria-valuemin="0" class="context-progress" role="progressbar"><span></span></div>
+<button class="context-action" id="contextDisplay" type="button"><i aria-hidden="true" class="ico ph ph-arrows-clockwise"></i><span>Show token values</span></button>
+<button class="context-action" hidden="" id="compactSession" type="button"><i aria-hidden="true" class="ico ph ph-copy"></i><span>Compact &amp; resume</span></button>
+<button class="context-action" hidden="" id="cancelCompaction" type="button"><i aria-hidden="true" class="ico ph ph-x"></i><span>Cancel compaction</span></button>
+<p id="sessionControlStatus" role="status"></p>
+</div>
+<button class="context-action" id="stopGoal" type="button"><i aria-hidden="true" class="ico ph ph-stop"></i><span>Stop run</span></button></div>
+<details class="composer-menu model-menu" id="modelMenu">
+<summary><span id="composerModelLabel">Model</span><svg aria-hidden="true" class="disclosure-chevron dropdown-chevron picker-chevron" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg></summary>
+<div class="composer-popover">
+<p class="muted" hidden="" id="composerModelStatus" role="status"></p>
+<div class="power-header">
+<button aria-label="Thinking effort" class="power-spark" data-action="min" data-keep-menu="true" disabled="" id="composerSpark" title="Thinking effort" type="button">
+<i aria-hidden="true" class="ico ph ph-lightning spark-lightning"></i><i aria-hidden="true" class="ico ph ph-brain spark-brain"></i>
+</button>
+<div class="power-caption">
+<strong id="composerPowerTitle">Thinking effort</strong>
+<button aria-controls="composerModelChoices" aria-expanded="false" aria-label="ChatGPT model" data-keep-menu="true" disabled="" id="composerModelToggle" type="button"><span id="composerPowerModel">Observed models</span><svg aria-hidden="true" class="disclosure-chevron picker-chevron" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg></button>
+</div>
+<button aria-label="Reload ChatGPT models" class="btn model-reload" data-keep-menu="true" id="refreshComposerModels" title="Reload ChatGPT models" type="button"><i aria-hidden="true" class="ico ph ph-arrow-clockwise"></i></button>
+</div>
+<div aria-label="Thinking effort" id="composerPowerChoices" role="group"></div><label hidden="">Model<select aria-label="ChatGPT model" id="composerModel"><option disabled="" value="">No observed choices</option></select></label>
+<label hidden="">Reasoning<select aria-label="Reasoning effort" id="composerReasoning"><option disabled="" value="">No observed choices</option></select></label>
+<div aria-label="Model" hidden="" id="composerModelChoices" inert="" role="group"><div class="model-list-clip"><div id="composerModelOptions"></div></div></div>
+</div>
+</details>
+<button class="btn" hidden="" id="generateFinishGoal" type="button">Generate Goal</button>
+<div class="send-control">
+<div class="send-options" hidden="" id="sendOptions">
+<div aria-label="Message delivery" class="delivery-choices" role="radiogroup">
+<button aria-checked="true" data-delivery="auto" role="radio" type="button"><span id="immediateDeliveryLabel">Send</span><i aria-hidden="true" class="ico ph ph-check"></i></button>
+<button aria-checked="false" data-delivery="tool" role="radio" type="button"><span>Inject now</span><i aria-hidden="true" class="ico ph ph-check"></i></button>
+<button aria-checked="false" data-delivery="after-turn" role="radio" type="button"><span id="afterTurnLabel">After this turn</span><i aria-hidden="true" class="ico ph ph-check"></i></button>
+</div>
+<select aria-label="Message delivery" hidden="" id="sendMode"><option value="auto">Send</option><option value="tool">Inject now</option><option value="after-turn">After this turn</option></select>
+</div>
+<button aria-label="Send message" class="send-button" id="chatSend" type="submit"><i aria-hidden="true" class="ph ph-arrow-up send-icon"></i></button>
+</div>
+</div>
+<p aria-live="polite" id="composerStatus" role="status"></p>
+<p aria-atomic="true" aria-live="polite" class="composer-dictation-status" hidden="" id="dictationStatus" role="status"></p>
+<span aria-atomic="true" aria-live="polite" class="sr-only" id="recallAnnounce" role="status"></span>
+<span aria-atomic="true" aria-live="polite" class="sr-only" id="turnAnnounce" role="status"></span>
+</form>
+<p class="foot" hidden="" id="chatFoot"></p>
+</section>
+</section>
+<section class="panel activity-panel" data-panel="activity">
+<div class="settings-page-content activity-content">
+<header class="settings-page-head">
+<h1>Activity</h1>
+<p>Recent local events and failures.</p>
+</header>
+<section aria-labelledby="updateReadinessTitle" class="card update-readiness" id="updateReadinessCard">
+<h2 id="updateReadinessTitle">Update status</h2>
+<div class="update-readiness-status">
+<div class="update-readiness-header">
+<button aria-controls="updateReadinessDetails" aria-expanded="true" class="btn update-readiness-toggle" id="updateReadinessToggle" type="button">
+<svg aria-hidden="true" class="disclosure-chevron update-readiness-caret" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg><span id="updateReadinessSummary">Not checked yet</span>
+</button>
+<button aria-describedby="updateAllNotice" class="btn btn-solid" id="updateAll" title="You will be asked before the app restarts. Finish active work before installing." type="button">Update all</button>
+</div>
+<span aria-atomic="true" aria-live="polite" class="sr-only" id="updateReadinessAnnounce" role="status"></span>
+<p class="is-warn" hidden="" id="updateAllError" role="alert"></p>
+</div>
+<details id="updateReadinessDetails" open="">
+<summary><svg aria-hidden="true" class="disclosure-chevron details-chevron" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Component details</summary>
+<p class="muted">App, browser extension and plugins in ChatGPT.</p>
+<ul id="updateReadinessRows"></ul>
+<p class="muted">Your settings are kept. Manual steps appear in the status list.</p>
+<p class="muted" id="updateConnectionNotice">After updating, the app connects once to finish plugin checks, even if automatic connection is off.</p>
+<button class="btn" id="updateReviewSetup" type="button">Review setup</button>
+</details>
+<div class="update-readiness-actions">
+<p class="sr-only" id="updateAllNotice">You will be asked before the app restarts. Finish active work before installing.</p>
+<div class="update-readiness-buttons">
+<button class="btn" hidden="" id="updateDiagnosticsReport" type="button">Diagnostics report</button>
+</div>
+</div>
+</section>
+<section class="card">
+<h2>
+<span class="sr-only">Activity</span>
+<span class="acts">
+<span class="seg" hidden="" id="logAgentFilter"></span>
+<span class="seg" id="logFilter">
+<button class="is-sel" data-filter="all" type="button">All</button>
+<button data-filter="bad" type="button">Problems</button>
+</span>
+<span class="problems" hidden="" id="logProblems"></span>
+<button class="btn" id="copyLogJson" type="button">
+<i aria-hidden="true" class="ico ph ph-copy"></i>JSON
+                </button>
+<button class="btn" id="copyLogText" type="button">
+<i aria-hidden="true" class="ico ph ph-copy"></i>Text
+                </button>
+<button class="btn" id="sendFeedback" title="Report a problem. GitHub opens with it filled in." type="button">
+<i aria-hidden="true" class="ico ph ph-chat-text"></i>Send feedback
+                </button>
+<button class="btn" id="saveDiagnosticsReport" title="Save one file with versions, settings, the connection state and the log, with personal details removed, to attach to a bug report." type="button">
+<i aria-hidden="true" class="ico ph ph-file-text"></i>Diagnostics report
+                </button>
+</span>
+</h2>
+<div class="scroll feed" id="fullFeed"></div>
+<p class="upline" hidden="" id="updateLine"></p>
+<p class="foot" id="versionLine"></p>
+</section>
+</div>
+</section>
+</main>
+</div>
+<dialog aria-labelledby="sshProjectTitle" class="plugin-dialog ssh-project-dialog" id="sshProjectDialog">
+<div class="plugin-dialog-head"><h2 id="sshProjectTitle">Add a folder on a server</h2><button class="btn" id="sshProjectClose" type="button">Close</button></div>
+<form class="plugin-dialog-body" id="sshProjectForm">
+<p>Chat On Steroids connects with your own SSH setup: your ~/.ssh/config, agent, keys and known hosts. Signing in works with a key only, and nothing is installed on the server.</p>
+<label class="plugin-field" for="sshProjectAddress"><span>SSH address</span><input autocomplete="off" id="sshProjectAddress" placeholder="me@server, me@server:2222 or a Host from ~/.ssh/config" required="" spellcheck="false"/></label>
+<label class="plugin-field" for="sshProjectFolder"><span>Folder on the server</span><input autocomplete="off" id="sshProjectFolder" placeholder="/srv/app or ~/app" required="" spellcheck="false"/></label>
+<p class="plugin-error" hidden="" id="sshProjectError" role="alert"></p>
+<div class="pet-delete-actions"><button class="btn" id="sshProjectCancel" type="button">Cancel</button><button class="btn btn-solid" id="sshProjectSubmit" type="submit">Test and add</button></div>
+</form>
+</dialog>
+<dialog aria-labelledby="scheduleTitle" class="plugin-dialog schedule-dialog" id="scheduleDialog">
+<div class="plugin-dialog-head"><h2 id="scheduleTitle">Schedule</h2><button class="btn" id="scheduleClose" type="button">Close</button></div>
+<form class="plugin-dialog-body" id="scheduleForm">
+<div id="scheduleFields">
+<label class="plugin-field" for="scheduleText"><span>Message</span><textarea dir="auto" id="scheduleText" rows="3" spellcheck="true"></textarea></label>
+<div class="schedule-when">
+<label class="plugin-field" for="scheduleRepeat"><span>Repeat</span><select id="scheduleRepeat">
+<option value="hours">Every few hours</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option>
+</select></label>
+<label class="plugin-field" for="scheduleEvery" hidden="" id="scheduleEveryField"><span>Every</span><select id="scheduleEvery"></select></label>
+<label class="plugin-field" for="scheduleDay" hidden="" id="scheduleDayField"><span>On</span><select id="scheduleDay"></select></label>
+<label class="plugin-field" for="scheduleAt" id="scheduleAtField"><span>At</span><input id="scheduleAt" required="" type="time"/></label>
+</div>
+<small class="schedule-note" id="scheduleZone"></small>
+<div class="schedule-when">
+<label class="plugin-field" for="scheduleUntilKind"><span>Until</span><select id="scheduleUntilKind"><option value="forever">Forever</option><option value="date">A date</option></select></label>
+<label class="plugin-field" for="scheduleUntil" hidden="" id="scheduleUntilField"><span>Last day</span><input id="scheduleUntil" type="date"/></label>
+</div>
+<label class="setting schedule-catch-up"><span class="setting-text"><b>Catch up missed runs</b><em>Off: skip missed runs. On: send one late run.</em></span><input id="scheduleCatchUp" type="checkbox"/></label>
+<small class="schedule-note">Runs on this computer; does not wake it.</small>
+</div>
+<p class="plugin-error" hidden="" id="scheduleError" role="alert"></p>
+<div class="pet-delete-actions"><button class="btn btn-quiet schedule-delete" hidden="" id="scheduleDelete" type="button">Delete schedule</button><button class="btn" id="scheduleCancel" type="button">Cancel</button><button class="btn btn-solid" hidden="" id="scheduleRetry" type="button">Retry</button><button class="btn btn-solid" id="scheduleSubmit" type="submit">Save schedule</button></div>
+</form>
+</dialog>
+<dialog aria-labelledby="commitTitle" class="plugin-dialog commit-dialog" id="commitDialog">
+<div class="plugin-dialog-head"><h2 id="commitTitle">Commit changes</h2><button class="btn" id="commitClose" type="button">Close</button></div>
+<form class="commit-form" id="commitForm" novalidate="">
+<div class="plugin-dialog-body commit-fields">
+<p class="commit-where" id="commitWhere"></p>
+<label class="plugin-field" for="commitMessage"><span>Message</span><textarea id="commitMessage" maxlength="10000" rows="5"></textarea></label>
+<div class="commit-files-head"><span id="commitFilesLabel"></span><button class="btn commit-files-all" id="commitFilesAll" type="button">Select none</button></div>
+<div aria-labelledby="commitFilesLabel" class="commit-files" id="commitFiles" role="group"></div>
+<fieldset class="commit-flow">
+<legend>Then</legend>
+<label><input name="commitFlow" type="radio" value="commit"/><span>Nothing else</span></label>
+<label><input name="commitFlow" type="radio" value="ask-push"/><span>Ask whether to push</span></label>
+<label><input name="commitFlow" type="radio" value="pr"/><span>Push and open a pull request</span></label>
+</fieldset>
+<p class="commit-flow-note" hidden="" id="commitFlowNote"></p>
+<label class="plugin-field" for="commitBranch" hidden="" id="commitBranchField"><span>New branch</span><input autocomplete="off" id="commitBranch" maxlength="200" spellcheck="false"/></label>
+<p class="plugin-error" hidden="" id="commitError" role="alert"></p>
+</div>
+<div class="pet-delete-actions"><button class="btn" id="commitCancel" type="button">Cancel</button><button class="btn btn-solid" id="commitSubmit" type="submit">Commit</button></div>
+</form>
+<div class="commit-done" hidden="" id="commitDone">
+<div class="plugin-dialog-body"><ol class="commit-steps" id="commitSteps"></ol><p class="plugin-error" hidden="" id="commitStepError" role="alert"></p></div>
+<div class="pet-delete-actions"><button class="btn" hidden="" id="commitNotNow" type="button">Not now</button><button class="btn btn-solid" hidden="" id="commitStepAction" type="button"></button><button class="btn btn-solid" id="commitDoneClose" type="button">Done</button></div>
+</div>
+</dialog>
+<dialog aria-labelledby="sharePageTitle" class="plugin-dialog share-page-dialog" id="sharePageDialog">
+<div class="plugin-dialog-head"><h2 id="sharePageTitle">Share as web page</h2><button class="btn" id="sharePageClose" type="button">Close</button></div>
+<form class="plugin-dialog-body" id="sharePageForm">
+<p>Saves this chat as one web page file that opens in any browser. Nothing is uploaded: you decide who gets the file.</p>
+<div class="share-page-preview" id="sharePagePreview">
+<iframe id="sharePageFrame" referrerpolicy="no-referrer" sandbox="" title="Preview"></iframe>
+<p class="share-page-loading" id="sharePageLoading">Preparing the preview…</p>
+</div>
+<label class="setting share-page-hide"><span class="setting-text"><b>Hide email addresses and user names</b><em>Keys and tokens are always hidden. Check the preview: other personal details may remain.</em><em aria-live="polite" class="share-page-count" hidden="" id="sharePageCount"></em></span><input id="sharePageHide" type="checkbox"/></label>
+<p class="plugin-error" hidden="" id="sharePageError" role="alert"></p>
+<div class="pet-delete-actions"><button class="btn" id="sharePageCancel" type="button">Cancel</button><button class="btn btn-solid" id="sharePageSave" type="submit">Save…</button></div>
+</form>
+</dialog>
+<dialog aria-labelledby="feedbackTitle" class="plugin-dialog feedback-dialog" id="feedbackDialog">
+<div class="plugin-dialog-head"><h2 id="feedbackTitle">Send feedback</h2><button class="btn" id="feedbackClose" type="button">Close</button></div>
+<form class="feedback-form" id="feedbackForm" novalidate="">
+<div class="plugin-dialog-body feedback-fields">
+<div class="feedback-update" hidden="" id="feedbackUpdate"><span id="feedbackUpdateText"></span><button class="btn" id="feedbackUpdateOpen" type="button">Open Activity</button></div>
+<div id="feedbackBug">
+<label class="plugin-field" for="feedbackWhat"><span>What happened</span><textarea id="feedbackWhat" maxlength="4000" placeholder="What you did, what happened, and what you expected instead." rows="3"></textarea></label>
+<label class="plugin-field" for="feedbackSteps"><span>Steps to reproduce <small>(optional)</small></span><textarea id="feedbackSteps" maxlength="4000" placeholder="One step per line." rows="2"></textarea></label>
+<label class="plugin-field" for="feedbackFrequency"><span>How often does it happen?</span><select id="feedbackFrequency"><option value="">Not sure</option><option value="Every time">Every time</option><option value="Sometimes">Sometimes</option><option value="It happened once">It happened once</option></select></label>
+<div class="setting feedback-report"><span class="setting-text"><b>Diagnostics report</b><em id="feedbackReportNote">Needed for a problem report. Read it before you attach it.</em></span><button class="btn" id="feedbackSaveReport" type="button">Save report…</button></div>
+</div>
+<p class="feedback-note">GitHub opens with this filled in. You submit it there; the app sends nothing.</p>
+<p class="feedback-note" id="feedbackFeatures">New features come as pull requests, not issues. <a href="https://github.com/totec448-spec/chat-on-steroids/blob/main/CONTRIBUTING.md#new-features" rel="noopener noreferrer" target="_blank">How to start one</a></p>
+<p class="plugin-error" hidden="" id="feedbackError" role="alert"></p>
+</div>
+<div class="pet-delete-actions"><button class="btn" id="feedbackCancel" type="button">Cancel</button><button class="btn btn-solid" id="feedbackSubmit" type="submit">Continue on GitHub</button></div>
+</form>
+<div class="plugin-dialog-body feedback-done" hidden="" id="feedbackDone">
+<p id="feedbackDoneText"></p>
+<p hidden="" id="feedbackDoneTrimmed">Part of your text did not fit in the link. The whole text is on the clipboard, so you can paste it there.</p>
+<div class="pet-delete-actions"><button class="btn btn-solid" id="feedbackDoneClose" type="button">Done</button></div>
+</div>
+</dialog>
+<dialog aria-label="Search chats" class="search-dialog" id="searchDialog">
+<div class="search-dialog-field">
+<i aria-hidden="true" class="ico ph ph-magnifying-glass"></i>
+<input aria-controls="searchResults" aria-label="Search chats" autocomplete="off" id="chatSearch" placeholder="Search chats" spellcheck="false" type="search"/>
+<button aria-label="Clear search" class="btn search-dialog-clear" hidden="" id="chatSearchClear" title="Clear search" type="button"></button>
+</div>
+<div aria-live="polite" class="search-dialog-results" id="searchResults"></div>
+</dialog>
+<dialog aria-describedby="whatsNewLead" aria-labelledby="whatsNewTitle" class="whats-new-dialog" id="whatsNewDialog">
+<header class="whats-new-head">
+<div aria-hidden="true" class="whats-new-hero">
+<span class="whats-new-tile"><svg class="ico" viewbox="0 0 24 24"><use href="#i-mark"></use></svg></span>
+<span class="whats-new-seal"><i class="ico ph ph-sparkle"></i></span>
+</div>
+<span class="whats-new-version" id="whatsNewVersion"></span>
+<h2 id="whatsNewTitle">What's new</h2>
+<p class="whats-new-lead" id="whatsNewLead"></p>
+</header>
+<ul class="whats-new-list" id="whatsNewList"></ul>
+<footer class="whats-new-actions">
+<button class="whats-new-link" id="whatsNewNotes" type="button"><i aria-hidden="true" class="ico ph ph-arrow-square-out"></i>Full release notes</button>
+<button class="whats-new-done" id="whatsNewDone" type="button">Got it</button>
+</footer>
+</dialog>
+<dialog aria-labelledby="shortcutsTitle" class="search-dialog shortcuts-dialog" id="shortcutsDialog">
+<header class="shortcuts-head">
+<h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+<button class="btn" id="shortcutsClose" type="button">Close</button>
+</header>
+<div class="shortcuts-list" id="shortcutsList"></div>
+</dialog>
+<dialog aria-labelledby="exportSettingsTitle" class="plugin-dialog backup-dialog" id="exportSettingsDialog">
+<div class="plugin-dialog-head"><h2 id="exportSettingsTitle">Export settings</h2><button class="btn" id="exportSettingsClose" type="button">Close</button></div>
+<form class="plugin-dialog-body" id="exportSettingsForm">
+<p>Folders and this computer's connection to ChatGPT are left out.</p>
+<label class="setting"><span class="setting-text"><b>Include saved keys</b><em>Locked with a passphrase you choose.</em></span><input id="exportSettingsKeys" type="checkbox"/></label>
+<div hidden="" id="exportSettingsPassphrase">
+<label class="plugin-field" for="exportSettingsPass"><span>Passphrase</span><input autocomplete="new-password" id="exportSettingsPass" maxlength="1024" type="password"/><small>At least 8 characters. A lost passphrase cannot be recovered.</small></label>
+<label class="plugin-field" for="exportSettingsPassAgain"><span>Passphrase again</span><input autocomplete="new-password" id="exportSettingsPassAgain" maxlength="1024" type="password"/></label>
+</div>
+<p class="plugin-error" hidden="" id="exportSettingsError" role="alert"></p>
+<div class="pet-delete-actions"><button class="btn" id="exportSettingsCancel" type="button">Cancel</button><button class="btn btn-solid" id="exportSettingsSubmit" type="submit">Export</button></div>
+</form>
+</dialog>
+<dialog aria-labelledby="importSettingsTitle" class="plugin-dialog backup-dialog" id="importSettingsDialog">
+<div class="plugin-dialog-head"><h2 id="importSettingsTitle">Import settings</h2><button class="btn" id="importSettingsClose" type="button">Close</button></div>
+<form class="plugin-dialog-body" id="importSettingsForm">
+<p id="importSettingsSource"></p>
+<p id="importSettingsSummary" role="status"></p>
+<p class="backup-wider" hidden="" id="importSettingsWider"></p>
+<details class="backup-review" hidden="" id="importSettingsReview"><summary><svg aria-hidden="true" class="disclosure-chevron sum-chev" focusable="false" viewbox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>Review changes</summary><ul id="importSettingsChanges"></ul></details>
+<label class="setting" hidden="" id="importSettingsKeysRow"><span class="setting-text"><b id="importSettingsKeysLabel"></b><em>Needs the passphrase chosen when the backup was made.</em></span><input id="importSettingsKeys" type="checkbox"/></label>
+<label class="plugin-field" for="importSettingsPass" hidden="" id="importSettingsPassRow"><span>Passphrase</span><input autocomplete="off" id="importSettingsPass" maxlength="1024" type="password"/></label>
+<p class="plugin-error" hidden="" id="importSettingsError" role="alert"></p>
+<div class="pet-delete-actions"><button class="btn" id="importSettingsCancel" type="button">Cancel</button><button class="btn btn-solid" id="importSettingsSubmit" type="submit">Import</button></div>
+</form>
+</dialog>
+<dialog aria-labelledby="setupProfileDialogTitle" class="setup-profile-dialog" id="setupProfileDialog">
+<form id="setupProfileForm">
+<h3 id="setupProfileDialogTitle">Add profile</h3>
+<label for="setupProfileName">Profile name</label>
+<input autocomplete="off" id="setupProfileName" maxlength="80" required="" type="text"/>
+<div class="step-actions"><button class="btn" id="setupProfileCancel" type="button">Cancel</button><button class="btn" type="submit">Add profile</button></div>
+</form>
+</dialog>
+<script src="./app.ts" type="module"></script>
+<div aria-hidden="true" class="tour-ring" hidden="" id="tourRing"></div>
+<div aria-describedby="tourStep" aria-labelledby="tourText" class="tour-card" hidden="" id="tourCard" role="dialog" tabindex="-1">
+<p class="tour-text" id="tourText"></p>
+<div class="tour-actions"><span class="tour-step" id="tourStep"></span><button class="btn btn-quiet" id="tourSkip" type="button">Skip tour</button><button class="btn btn-solid" id="tourNext" type="button">Next</button></div>
+</div>
+</body>
+</html>

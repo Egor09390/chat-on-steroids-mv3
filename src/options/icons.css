@@ -1,0 +1,121 @@
+
+
+@font-face {
+  font-family: "CoS Phosphor";
+  src: url("@phosphor-icons/web/regular/Phosphor.woff2") format("woff2");
+  font-display: block;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "CoS Phosphor Fill";
+  src: url("@phosphor-icons/web/fill/Phosphor-Fill.woff2") format("woff2");
+  font-display: block;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.ph,
+.ph-fill {
+  display: inline-block;
+  speak: never;
+  font-style: normal;
+  font-variant: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ph { font-family: "CoS Phosphor" !important; }
+.ph-fill { font-family: "CoS Phosphor Fill" !important; }
+
+
+.ph.ph-activity::before { content: ""; }
+.ph.ph-arrow-clockwise::before { content: ""; }
+.ph.ph-arrow-counter-clockwise::before { content: ""; }
+.ph.ph-arrow-down::before { content: ""; }
+.ph.ph-arrow-left::before { content: ""; }
+.ph.ph-arrow-right::before { content: ""; }
+.ph.ph-arrow-square-out::before { content: ""; }
+.ph.ph-arrow-up::before { content: ""; }
+.ph.ph-arrows-clockwise::before { content: ""; }
+.ph.ph-bookmark-simple::before { content: ""; }
+.ph.ph-caret-down::before { content: ""; }
+.ph.ph-caret-left::before { content: ""; }
+.ph.ph-caret-right::before { content: ""; }
+.ph.ph-caret-up::before { content: ""; }
+.ph.ph-chart-line::before { content: ""; }
+.ph.ph-chat-circle::before { content: ""; }
+.ph.ph-chat-text::before { content: ""; }
+.ph.ph-check::before { content: ""; }
+.ph.ph-check-circle::before { content: ""; }
+.ph.ph-checks::before { content: ""; }
+.ph.ph-stop-circle::before { content: ""; }
+.ph.ph-clock::before { content: ""; }
+.ph.ph-copy::before { content: ""; }
+.ph.ph-corners-in::before { content: ""; }
+.ph.ph-corners-out::before { content: ""; }
+.ph.ph-cube::before { content: ""; }
+.ph.ph-device-mobile::before { content: ""; }
+.ph.ph-dots-three::before { content: ""; }
+.ph.ph-dots-three-vertical::before { content: ""; }
+.ph.ph-download-simple::before { content: ""; }
+.ph.ph-eye::before { content: ""; }
+.ph.ph-file::before { content: ""; }
+.ph.ph-file-text::before { content: ""; }
+.ph.ph-folder::before { content: ""; }
+.ph.ph-folder-simple::before { content: ""; }
+.ph.ph-gear-six::before { content: ""; }
+.ph.ph-git-branch::before { content: ""; }
+.ph.ph-git-diff::before { content: ""; }
+.ph.ph-globe-hemisphere-west::before { content: ""; }
+.ph.ph-house::before { content: ""; }
+.ph.ph-image::before { content: ""; }
+.ph.ph-keyboard::before { content: ""; }
+.ph.ph-lightning::before { content: ""; }
+.ph.ph-link-break::before { content: ""; }
+.ph.ph-link-simple::before { content: ""; }
+.ph.ph-arrows-left-right::before { content: ""; }
+.ph.ph-browser::before { content: ""; }
+.ph.ph-brain::before { content: ""; }
+.ph.ph-list::before { content: ""; }
+.ph.ph-list-checks::before { content: ""; }
+.ph.ph-lock-key::before { content: ""; }
+.ph.ph-magnifying-glass::before { content: ""; }
+.ph.ph-magnifying-glass-minus::before { content: ""; }
+.ph.ph-magnifying-glass-plus::before { content: ""; }
+.ph.ph-microphone::before { content: ""; }
+.ph.ph-monitor::before { content: ""; }
+.ph.ph-palette::before { content: ""; }
+.ph.ph-paw-print::before { content: ""; }
+.ph.ph-pencil-simple::before { content: ""; }
+.ph.ph-plug::before { content: ""; }
+.ph.ph-push-pin-simple::before { content: ""; }
+.ph.ph-play::before { content: ""; }
+.ph.ph-plus::before { content: ""; }
+.ph.ph-power::before { content: ""; }
+.ph.ph-prohibit::before { content: ""; }
+.ph.ph-puzzle-piece::before { content: ""; }
+.ph.ph-quotes::before { content: ""; }
+.ph.ph-robot::before { content: ""; }
+.ph.ph-shield-check::before { content: ""; }
+.ph.ph-sidebar-simple::before { content: ""; }
+.ph.ph-sliders-horizontal::before { content: ""; }
+.ph.ph-sparkle::before { content: ""; }
+.ph.ph-star::before { content: ""; }
+.ph.ph-sign-in::before { content: ""; }
+.ph.ph-sign-out::before { content: ""; }
+.ph.ph-sun::before { content: ""; }
+.ph.ph-target::before { content: ""; }
+
+.ph.ph-trash::before { content: ""; }
+.ph.ph-warning::before { content: ""; }
+.ph.ph-x::before { content: ""; }
+
+.ph-fill.ph-bookmark-simple::before { content: ""; }
+.ph-fill.ph-square-half::before { content: ""; }
+.ph-fill.ph-square-half-bottom::before { content: ""; }
+.ph-fill.ph-push-pin-simple::before { content: ""; }
+.ph-fill.ph-star::before { content: ""; }
