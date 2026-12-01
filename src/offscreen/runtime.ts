@@ -1,4 +1,4 @@
-interface FsRequest { id: string; action: string; path?: string; content?: string; patch?: string; }
+interface FsRequest { id: string; action: string; path?: string; content?: string; patch?: string; data?: unknown; context?: unknown; }
 interface FsResponse { id: string; ok: boolean; value?: unknown; error?: string; }
 const worker = new Worker(new URL("./filesystem-worker.ts", import.meta.url), { type: "module" });
 const pending = new Map<string, (response: { ok: boolean; value?: unknown; error?: string }) => void>();
@@ -16,6 +16,6 @@ chrome.runtime.onMessage.addListener((message: FsRequest & { target?: string }, 
   if (message.target !== "offscreen-fs") return;
   const id = crypto.randomUUID();
   pending.set(id, sendResponse);
-  worker.postMessage({ id, action: message.action, path: message.path, content: message.content, patch: message.patch });
+  worker.postMessage({ id, action: message.action, path: message.path, content: message.content, patch: message.patch, data: message.data, context: message.context });
   return true;
 });

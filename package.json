@@ -1,6 +1,6 @@
 {
   "name": "chat-on-steroids-mv3",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
   "description": "Standalone ChatGPT Chrome extension (Manifest V3).",
@@ -12,7 +12,8 @@
     "package": "node scripts/build.mjs && node scripts/package.mjs"
   },
   "dependencies": {
-    "@phosphor-icons/web": "2.1.2"
+    "@phosphor-icons/web": "2.1.2",
+    "fflate": "^0.8.2"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.36",
@@ -20,8 +21,7 @@
     "vite": "^7.3.7",
     "vitest": "^3.2.4",
     "esbuild": "^0.27.0",
-    "@types/node": "^24.3.0",
-    "fflate": "^0.8.2"
+    "@types/node": "^24.3.0"
   },
   "engines": {
     "node": ">=22.12.0"

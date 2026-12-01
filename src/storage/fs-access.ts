@@ -63,7 +63,7 @@ export async function listProjectFiles(maxEntries = 1000, maxDepth = 8, startPat
     if (depth > maxDepth || result.length >= maxEntries) return;
     const entries = (dir as FileSystemDirectoryHandle & { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries();
     for await (const [name, handle] of entries) {
-      if (name === ".git" || name === "node_modules" || name === ".DS_Store") continue;
+      if ([".git", "node_modules", "dist", "coverage", ".vite", ".DS_Store"].includes(name)) continue;
       const path = prefix ? `${prefix}/${name}` : name;
       if (handle.kind === "directory") { result.push({ path, kind: "directory" }); await walk(handle as FileSystemDirectoryHandle, path, depth + 1); }
       else { const file = await (handle as FileSystemFileHandle).getFile(); result.push({ path, kind: "file", size: file.size }); }
@@ -80,6 +80,21 @@ export async function readTextFile(path: string): Promise<string> {
   if (text.includes("\u0000")) throw new Error("Binary files cannot be read as text.");
   return text;
 }
+export async function readFileBytes(path: string): Promise<Uint8Array> {
+  const { parent, name } = await parentAndName(path, false, "read");
+  const file = await (await parent.getFileHandle(name)).getFile();
+  if (file.size > 100 * 1024 * 1024) throw new Error("File is larger than the 100 MiB binary read limit.");
+  return new Uint8Array(await file.arrayBuffer());
+}
+export async function writeFileBytes(path: string, bytes: Uint8Array): Promise<void> {
+  if (bytes.byteLength > 100 * 1024 * 1024) throw new Error("File is larger than the 100 MiB binary write limit.");
+  const parts = safeSegments(path); const name = parts.pop()!; let parent = await requireRoot("readwrite");
+  for (const segment of parts) parent = await parent.getDirectoryHandle(segment, { create: true });
+  const handle = await parent.getFileHandle(name, { create: true });
+  const writable = await handle.createWritable({ keepExistingData: false });
+  try { await writable.write(bytes.slice().buffer); await writable.close(); }
+  catch (error) { await writable.abort().catch(() => undefined); throw error; }
+}
 export async function writeTextFile(path: string, content: string): Promise<void> {
   if (new TextEncoder().encode(content).byteLength > 2 * 1024 * 1024) throw new Error("File is larger than the 2 MiB write limit.");
   const parts = safeSegments(path); const name = parts.pop()!; let parent = await requireRoot("readwrite");
@@ -94,10 +109,10 @@ export async function deleteFile(path: string): Promise<void> {
   await parent.removeEntry(name);
 }
 export async function fileExists(path: string): Promise<boolean> {
-  try { const { parent, name } = await parentAndName(path); await parent.getFileHandle(name); return true; }
+  try { const { parent, name } = await parentAndName(path, false, "read"); await parent.getFileHandle(name); return true; }
   catch (error) {
     if (error instanceof DOMException && error.name === "NotFoundError") return false;
-    try { const { parent, name } = await parentAndName(path); await parent.getDirectoryHandle(name); return true; }
+    try { const { parent, name } = await parentAndName(path, false, "read"); await parent.getDirectoryHandle(name); return true; }
     catch (second) { if (second instanceof DOMException && second.name === "NotFoundError") return false; throw second; }
   }
 }

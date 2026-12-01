@@ -1,0 +1,21 @@
+.cloud-runner-panel { display: none; overflow-y: auto; padding: 46px 36px 64px; scrollbar-gutter: stable; }
+.cloud-runner-panel.is-active { display: block; }
+.cloud-runner-section + .cloud-runner-section { margin-top: 28px; }
+.cloud-runner-card { padding: 4px 18px; overflow: visible; }
+.cloud-runner-field { min-height: 70px; gap: 18px; }
+.cloud-runner-field .setting-text { flex: 1 1 240px; }
+.cloud-runner-field > input, .cloud-runner-field > select { flex: 0 1 320px; width: min(320px, 48%); min-width: 180px; min-height: 38px; padding: 8px 11px; border: 1px solid var(--edge); border-radius: 9px; background: var(--page); color: var(--ink); font: inherit; font-size: calc(13px * var(--text-scale, 1)); }
+.cloud-runner-field > input:focus, .cloud-runner-field > select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cloud-runner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 16px 2px 8px; border-top: 1px solid var(--line); }
+.cloud-runner-status { min-height: 22px; margin: 10px 2px 6px; color: var(--soft); font-size: calc(12px * var(--text-scale, 1)); overflow-wrap: anywhere; }
+.cloud-runner-status.is-error { color: var(--red); }
+.cloud-runner-status.is-ok { color: var(--green); }
+.cloud-runner-help { padding: 16px 20px; color: var(--soft); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.6; }
+.cloud-runner-help ul { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 12px; padding-left: 18px; }
+.cloud-runner-help p { margin: 10px 0 0; }
+.cloud-runner-help code { font-family: var(--mono); color: var(--ink); }
+@media (max-width: 800px) {
+  .cloud-runner-panel { padding: 30px 22px 48px; }
+  .cloud-runner-field > input, .cloud-runner-field > select { flex: 1 1 100%; width: 100%; min-width: 0; }
+}
+@media (max-width: 560px) { .cloud-runner-panel { padding: 24px 16px 40px; } }

@@ -1,0 +1,89 @@
+name: COS Cloud Runner
+run-name: COS-${{ inputs.run_id_tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Shell or PowerShell command to execute
+        type: string
+        required: true
+      os:
+        description: GitHub-hosted runner image
+        type: choice
+        required: true
+        default: ubuntu-latest
+        options:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+      artifact_path:
+        description: Optional build output path or glob
+        type: string
+        required: false
+        default: ''
+      run_id_tag:
+        description: Unique extension-generated run identifier
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  execute:
+    name: Execute command ${{ inputs.run_id_tag }}
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 55
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Execute command (Linux and macOS)
+        if: runner.os != 'Windows'
+        id: execute-unix
+        shell: bash
+        env:
+          COS_COMMAND: ${{ inputs.command }}
+          COS_RUN_ID_TAG: ${{ inputs.run_id_tag }}
+        run: |
+          printf 'COS_RUN_BEGIN:%s\n' "$COS_RUN_ID_TAG"
+          script="$RUNNER_TEMP/cos-command.sh"
+          printf '%s' "$COS_COMMAND" > "$script"
+          set +e
+          bash -e "$script" 2>&1
+          exit_status=$?
+          printf 'COS_RUN_END:%s:%s\n' "$COS_RUN_ID_TAG" "$exit_status"
+          printf 'exit_status=%s\n' "$exit_status" >> "$GITHUB_OUTPUT"
+          exit "$exit_status"
+      - name: Execute command (Windows)
+        if: runner.os == 'Windows'
+        id: execute-windows
+        shell: pwsh
+        env:
+          COS_COMMAND: ${{ inputs.command }}
+          COS_RUN_ID_TAG: ${{ inputs.run_id_tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Output "COS_RUN_BEGIN:$env:COS_RUN_ID_TAG"
+          $script = Join-Path $env:RUNNER_TEMP 'cos-command.ps1'
+          [System.IO.File]::WriteAllText($script, $env:COS_COMMAND, [System.Text.UTF8Encoding]::new($false))
+          $exitStatus = 0
+          try {
+            & $script
+            $commandSucceeded = $?
+            $nativeExitCode = $LASTEXITCODE
+            if ($null -ne $nativeExitCode) { $exitStatus = [int]$nativeExitCode } elseif (-not $commandSucceeded) { $exitStatus = 1 }
+          } catch {
+            [Console]::Error.WriteLine($_.ToString())
+            $exitStatus = 1
+          }
+          Write-Output ("COS_RUN_END:$env:COS_RUN_ID_TAG:" + $exitStatus)
+          "exit_status=$exitStatus" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          exit $exitStatus
+      - name: Upload build artifact
+        if: always() && inputs.artifact_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: cos-build-${{ inputs.run_id_tag }}
+          path: ${{ inputs.artifact_path }}
+          if-no-files-found: warn
+          retention-days: 7

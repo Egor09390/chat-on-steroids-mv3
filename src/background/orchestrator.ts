@@ -1,7 +1,7 @@
-import type { BackgroundMessage, PortMessage, RuntimeEvent, RuntimeSession, ToolCall, UiState, WorkerRecord } from "../shared/protocol";
+import type { BackgroundMessage, CloudRunRecord, PortMessage, RuntimeEvent, RuntimeSession, ToolCall, UiState, WorkerRecord } from "../shared/protocol";
 import { buildTaskPrompt } from "../shared/tool-contract";
 import { parseAssistantControl } from "../content/tool-parser";
-import { appendEvent, createSession, getSession, getValue, listEvents, listSessions, listWorkers, saveSession, saveWorker, setValue } from "../storage/indexed-db";
+import { appendEvent, createSession, getSession, getValue, listCloudRuns, listEvents, listSessions, listWorkers, saveCloudRun, saveSession, saveWorker, setValue } from "../storage/indexed-db";
 
 const ports = new Map<number, chrome.runtime.Port>();
 const sessionsByTab = new Map<number, RuntimeSession>();
@@ -57,6 +57,34 @@ async function fsCall(action: string, data: Record<string, unknown> = {}): Promi
   const response = await chrome.runtime.sendMessage({ target: "offscreen-fs", action, ...data }) as { ok?: boolean; value?: unknown; error?: string };
   if (!response?.ok) throw new Error(response?.error || "Filesystem operation failed");
   return response.value;
+}
+
+async function refreshCloudRecoveryAlarm(): Promise<void> {
+  const pending = (await listCloudRuns()).some(record => ["dispatching", "queued", "in_progress", "requested", "waiting"].includes(record.status) || (record.status === "completed" && !record.delivered));
+  if (pending) await chrome.alarms.create("cos-cloud-runner-recovery", { periodInMinutes: 1 });
+  else await chrome.alarms.clear("cos-cloud-runner-recovery");
+}
+
+function escapeResultText(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export async function recoverCloudRuns(): Promise<void> {
+  try {
+    const completed = await fsCall("github-recover") as CloudRunRecord[];
+    for (const record of completed) {
+      if (record.delivered || !record.result) continue;
+      const result = JSON.stringify(record.result);
+      await event(record.sessionId, "tool", result, "exec_remote", { callId: record.callId, recovered: true });
+      try {
+        await chrome.tabs.get(record.tabId);
+        send(record.tabId, { type: "SEND_PROMPT", text: `Recovered GitHub Actions result after an extension restart:\n<cos:result id="${record.callId}" name="exec_remote" ok="true">\n${escapeResultText(result)}\n</cos:result>\n\nContinue the original task using this result. Do not repeat the completed remote run.` });
+      } catch { /* The tab was closed; the result remains in the local event history. */ }
+      record.delivered = true;
+      await saveCloudRun(record);
+    }
+  } catch { /* No runner configuration or a temporary network error; the alarm retries. */ }
+  await refreshCloudRecoveryAlarm().catch(() => undefined);
 }
 export function ensureOffscreen(): Promise<void> {
   if (offscreenPromise) return offscreenPromise;
@@ -158,6 +186,15 @@ async function onToolCalls(tabId: number, message: Extract<PortMessage, { type: 
   const escapeXmlText = (value: string): string => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const resultPrompt = results.map(item => `<cos:result id="${item.id}" name="${item.name}" ok="${item.ok}">\n${escapeXmlText(JSON.stringify(item.result))}\n</cos:result>`).join("\n\n");
   send(tabId, { type: "SEND_PROMPT", text: `Tool results:\n${resultPrompt}\n\nContinue the original task. Do not repeat completed calls.` });
+  const cloudRuns = await listCloudRuns();
+  for (const item of results) {
+    if (item.name !== "exec_remote" || !item.ok || !item.result || typeof item.result !== "object") continue;
+    const tag = (item.result as Record<string, unknown>).run_id_tag;
+    if (typeof tag !== "string") continue;
+    const record = cloudRuns.find(run => run.id === tag);
+    if (record) { record.delivered = true; await saveCloudRun(record); }
+  }
+  await refreshCloudRecoveryAlarm().catch(() => undefined);
   session.updatedAt = now(); await saveSession(session);
 }
 async function executeTool(session: RuntimeSession, call: ToolCall): Promise<unknown> {
@@ -186,6 +223,22 @@ async function executeTool(session: RuntimeSession, call: ToolCall): Promise<unk
     case "compact_resume":
       await setValue(handoffKey(session.id), true);
       return { accepted: true, instruction: `Prepare a complete handoff in <cos:handoff title="..."> with objective, progress, changed files, decisions, verification, remaining issues and exact next step. Reason: ${text(args.reason ?? "Context is getting long", 1000)}.` };
+    case "exec_remote": {
+      const command = text(args.command, 16_000).trim();
+      if (!command) throw new Error("exec_remote requires a non-empty command.");
+      const runnerArgs: Record<string, unknown> = { command, sync_files: args.sync_files !== false };
+      if (typeof args.os === "string") runnerArgs.os = text(args.os, 40);
+      if (typeof args.download_artifact_path === "string") runnerArgs.download_artifact_path = text(args.download_artifact_path, 500);
+      await chrome.alarms.create("cos-cloud-runner-recovery", { periodInMinutes: 1 });
+      try { return await fsCall("github-exec", { data: runnerArgs, context: { sessionId: session.id, tabId: session.tabId, callId: call.id } }); }
+      finally { await refreshCloudRecoveryAlarm().catch(() => undefined); }
+    }
+    case "git_sync": {
+      const syncArgs: Record<string, unknown> = { create_pr: args.create_pr === true };
+      if (typeof args.title === "string") syncArgs.title = text(args.title, 200);
+      if (typeof args.body === "string") syncArgs.body = text(args.body, 10_000);
+      return await fsCall("github-sync", { data: syncArgs });
+    }
   }
 }
 async function spawnAgents(session: RuntimeSession, rawTasks: unknown): Promise<unknown> {

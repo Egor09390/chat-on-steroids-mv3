@@ -1,18 +1,14 @@
 # Chat On Steroids — MV3
 
-A local-first Chrome extension that orchestrates ordinary `https://chatgpt.com/` conversations from a full-page options interface. The options page retains the original Chat On Steroids renderer layout and styling, adapted to browser-native storage and file access.
+A local-first Chrome Manifest V3 extension that orchestrates ordinary `https://chatgpt.com/` conversations from a full-page options interface. The original Chat On Steroids renderer layout is adapted to browser-native storage and File System Access.
 
-## What is included
+## Features
 
-- Manifest V3 service worker and an offscreen document.
-- Original options-page GUI, with desktop-only and connector-only surfaces removed.
-- Content script restricted to `https://chatgpt.com/*`.
-- IndexedDB persistence for sessions, event history, workers and directory handles.
-- Goal and Loop run modes.
-- Parallel agents, each in its own ordinary ChatGPT tab (default maximum: four).
-- Compact & Resume using a model-generated handoff block.
-- Local file tools: `list_files`, `read_file`, `write_file`, and `apply_patch`.
-- No Electron runtime, local HTTP server, WebSocket bridge, shell execution or remote tool tunnel.
+- MV3 service worker, offscreen document, dedicated filesystem worker and IndexedDB persistence.
+- Goal and Loop modes, parallel ChatGPT-tab agents, and Compact & Resume.
+- Local project tools: `list_files`, `read_file`, `write_file` and `apply_patch`.
+- **Cloud Runner (v0.2.0):** GitHub Git Data API delta sync, GitHub Actions command execution on Ubuntu/Windows/macOS hosted runners, bounded job logs, ZIP artifact extraction and optional pull-request creation.
+- No Electron runtime, local HTTP server, local `git`, PTY, terminal executable or `.exe` is installed on the host.
 
 ## Build
 
@@ -25,55 +21,69 @@ pnpm test
 pnpm package
 ```
 
-The build output is written to `dist/`. The package command also creates `chat-on-steroids-mv3.zip` containing the loadable extension.
+The build output is written to `dist/`. The package command creates `chat-on-steroids-mv3.zip` containing the loadable extension.
 
 ## Install in Chrome
 
-1. Download and extract `chat-on-steroids-mv3.zip` from the latest GitHub release.
-2. Open `chrome://extensions`.
-3. Enable Chrome's **Developer mode** and choose **Load unpacked**.
-4. Select the extracted extension directory (the directory containing `manifest.json`).
-5. Click the extension toolbar icon. It opens or focuses the full-page options interface; there is no popup.
-6. Open **Project**, choose the folder to expose to local file tools, and grant the requested access.
-7. Open a standard ChatGPT tab and send a task from the options-page composer.
+1. Download and extract `chat-on-steroids-mv3.zip` from the [latest GitHub release](https://github.com/Egor09390/chat-on-steroids-mv3/releases).
+2. Open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
+3. Select the extracted directory containing `manifest.json`.
+4. Open **Project**, select the project folder and grant read/write access.
+5. Open a standard ChatGPT tab and start a task.
 
-## Local tool protocol
+## Configure Cloud Runner
 
-The extension injects a compact contract into the first task message. A tool call must be emitted as a standalone block outside Markdown fences:
+1. Create a GitHub Fine-grained PAT scoped only to the target repository.
+2. Grant **Contents: Read and write**, **Actions: Read and write**, and **Workflows: Read and write**.
+3. In the extension, open **Cloud Runner**, enter the token, `Owner/Repo`, working branch (default `ai-sandbox`) and default runner OS.
+4. Select **Check Connection & Init Workflow**. The extension validates `/user` and repository access, creates or updates `.github/workflows/cos-agent-exec.yml`, and creates the working branch from the repository's default branch if it does not exist.
+
+The PAT is stored in the browser's local IndexedDB. It is not inserted into chat prompts, tool arguments, runner environment variables or command logs. Leaving the token field blank preserves the saved token; **Remove token** clears it.
+
+**GitHub requirement:** a `workflow_dispatch` workflow must exist on the repository's default branch before it can be dispatched. Initialization therefore adds or updates this single workflow file on the default branch. Project sync commits and command runs use the separate working branch (default `ai-sandbox`), not `main`.
+
+## Cloud Runner tools
+
+The assistant can emit the following tool calls in an ordinary ChatGPT chat:
 
 ```xml
-<cos:call id="read-1" name="read_file">
-{"path":"src/index.ts"}
-</cos:call>
+<tool_call name="exec_remote">
+{"command":"pnpm test && pnpm build","os":"ubuntu-latest","sync_files":true,"download_artifact_path":"dist/**"}
+</tool_call>
+
+<tool_call name="git_sync">
+{"create_pr":true,"title":"Cloud Runner changes"}
+</tool_call>
 ```
 
-The extension accepts only the allowlisted tools in `src/shared/protocol.ts`. Tool arguments are JSON objects. The file tools operate only below the directory handle explicitly selected by the user. Absolute paths, parent traversal, shell commands, arbitrary code execution and network access are rejected or unavailable.
+`exec_remote` syncs changed local files by comparing Git blob SHA-1 hashes against the selected branch, then creates one Git Data API tree/commit/ref update. It dispatches the workflow with a UUID `run_id_tag`, polls for that exact run, retrieves its job log archive, extracts only the tagged command output, and returns the exit status plus a bounded log excerpt. Successful artifacts are downloaded and safely extracted into the selected project folder. `sync_files:false` skips the local delta upload but still ensures the working branch exists.
 
-The patch harness supports add, update and delete operations with exact context hunks. Text file reads and writes are limited to 2 MiB per file. A failed multi-file patch attempts to restore already-written files.
+`git_sync` commits the current local delta to the working branch. Set `create_pr:true` to open a pull request to the repository default branch; an existing open PR for that branch is reused.
+
+The sync honors `.gitignore` and always excludes `.git`, `node_modules`, `dist`, `coverage`, `.vite`, common `.env` files, npm auth files and private-key files. A truncated GitHub tree or incomplete local file listing aborts sync rather than risking mass deletion. Ref updates are fast-forward only; the extension never force-pushes. Artifact ZIP paths are checked against traversal, and logs are capped by both line count and character count.
+
+The extension requests HTTPS host access for GitHub API calls and signed redirect hosts used by Actions logs and artifacts. Chrome match patterns `https://*://*` and `https://objects://*` are invalid; the manifest uses the valid `https://*/*` pattern to allow HTTPS redirects.
 
 ## Runtime and persistence
 
-- The service worker owns tab routing, run state, tool dispatch and alarms.
-- The offscreen document owns the filesystem bridge and a dedicated Web Worker.
-- IndexedDB is the durable source of truth; the extension does not depend on a continuously running service worker.
-- A periodic alarm checks running sessions and marks sessions whose tabs were closed.
-- ChatGPT tabs must remain open and signed in for generation to continue. The offscreen document is not a guarantee that Chrome will keep a service worker alive indefinitely.
+- The service worker owns tab routing, session state, tool dispatch and Chrome alarm recovery.
+- The offscreen document owns a dedicated worker for local file operations and Cloud Runner polling (4-second interval); a one-minute Chrome alarm recovers pending runs if extension workers restart.
+- IndexedDB stores sessions, event history, project directory handles, Cloud Runner settings and durable run records.
+- The ChatGPT tab must remain open and signed in for generation to continue. GitHub-hosted command execution itself does not require a local terminal process.
 
-## Security and privacy
+## Security notes
 
-- Host access is restricted to `https://chatgpt.com/*`.
-- The user explicitly selects the project directory. File paths are normalized and traversal outside that directory is blocked.
-- Only the fixed local tool allowlist is executable. There is no shell or arbitrary JavaScript tool.
-- Tool calls and file contents are sent through the ChatGPT conversation. Do not expose sensitive project files unless you are comfortable sharing their contents with the ChatGPT service.
-- Review model-generated patches and file changes before relying on them.
+- The user explicitly selects the local project folder; file paths are constrained to that directory.
+- Cloud Runner commands execute on GitHub-hosted runners with the permissions granted to the workflow and repository token. Review commands before running them.
+- The PAT remains local to the extension. It is used only for GitHub API requests and is never passed to the Actions command.
+- Project files and tool results sent to the assistant are part of the ChatGPT conversation. Do not expose files you are not comfortable sharing with the ChatGPT service.
 
 ## Known limitations
 
-- ChatGPT's DOM is not a stable public API. If its composer, message-role or generation-state selectors change, the driver in `src/content/chat-driver.ts` may need an update.
-- Tool execution depends on the model following the XML contract. Malformed or fenced blocks are ignored.
-- Goal and Loop continuation depends on the model returning the required `<cos:goal>` control block.
-- Compact & Resume depends on the model returning a valid `<cos:handoff>` block.
-- The options page does not provide shell, terminal, screen-control or arbitrary network capabilities.
+- ChatGPT's DOM is not a stable public API; changes to its composer or generation selectors may require updates to `src/content/chat-driver.ts`.
+- Cloud Runner requires a configured GitHub repository, an appropriately scoped Fine-grained PAT, and GitHub-hosted Actions minutes.
+- Git Data API sync is capped at 2,000 changed files per atomic commit and 50 MiB per file. Artifacts are capped at 200 MiB compressed / 500 MiB extracted.
+- The first v0.2.0 release is validated by TypeScript, unit tests, production build, package integrity and GitHub Actions CI. A live Chrome end-to-end test with a user's PAT is not performed by CI.
 
 ## Development checks
 
@@ -82,5 +92,3 @@ pnpm typecheck
 pnpm test
 pnpm build
 ```
-
-The tests cover the tool-call parser and the browser patch harness. Build output is intentionally excluded from Git; CI builds the extension from source.

@@ -1,7 +1,7 @@
-import type { RuntimeEvent, RuntimeSession, WorkerRecord, RunMode } from "../shared/protocol";
+import type { RuntimeEvent, RuntimeSession, WorkerRecord, RunMode, CloudRunRecord } from "../shared/protocol";
 
 const DB_NAME = "cos-mv3-state";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 type KVRecord = { key: string; value: unknown };
 let opening: Promise<IDBDatabase> | null = null;
 
@@ -21,6 +21,7 @@ function openDb(): Promise<IDBDatabase> {
         store.createIndex("by-parent", "parentSessionId", { unique: false });
       }
       if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv", { keyPath: "key" });
+      if (!db.objectStoreNames.contains("cloud-runs")) db.createObjectStore("cloud-runs", { keyPath: "id" });
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -80,3 +81,10 @@ export async function getValue<T>(key: string): Promise<T | undefined> { const r
 export async function saveProjectHandle(handle: FileSystemDirectoryHandle): Promise<void> { await setValue("project-directory", handle); await setValue("project-name", handle.name); }
 export async function getProjectHandle(): Promise<FileSystemDirectoryHandle | undefined> { return getValue<FileSystemDirectoryHandle>("project-directory"); }
 export async function getProjectName(): Promise<string | null> { return (await getValue<string>("project-name")) ?? null; }
+
+export async function saveCloudRun(record: CloudRunRecord): Promise<void> { await store("cloud-runs", "readwrite", s => s.put(record)); }
+export async function getCloudRun(id: string): Promise<CloudRunRecord | undefined> { return store("cloud-runs", "readonly", s => s.get(id)); }
+export async function listCloudRuns(): Promise<CloudRunRecord[]> {
+  const rows = await store("cloud-runs", "readonly", s => s.getAll()) as CloudRunRecord[];
+  return rows.sort((a, b) => b.createdAt - a.createdAt);
+}

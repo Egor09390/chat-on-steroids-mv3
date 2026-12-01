@@ -1,7 +1,9 @@
 import { applyPatch } from "../storage/patch";
+import { executeRemoteCommand, recoverPendingGitHubRuns, syncAndMaybeCreatePullRequest } from "../storage/github-runner";
+import type { RemoteRunContext } from "../storage/github-runner";
 import { deleteFile, fileExists, listProjectFiles, projectName, projectPermission, readTextFile, writeTextFile } from "../storage/fs-access";
 
-interface Request { id: string; action: string; path?: string; content?: string; patch?: string; }
+interface Request { id: string; action: string; path?: string; content?: string; patch?: string; data?: unknown; context?: unknown; }
 self.onmessage = (event: MessageEvent<Request>) => {
   const request = event.data;
   void (async () => {
@@ -18,6 +20,14 @@ self.onmessage = (event: MessageEvent<Request>) => {
         return { projectName: root.name, permission: await projectPermission() };
       }
       case "patch": return await applyPatch(request.patch ?? "");
+      case "github-exec": return await executeRemoteCommand(
+        request.data && typeof request.data === "object" ? request.data as Record<string, unknown> : {},
+        request.context as RemoteRunContext
+      );
+      case "github-sync": return await syncAndMaybeCreatePullRequest(
+        request.data && typeof request.data === "object" ? request.data as Record<string, unknown> : {}
+      );
+      case "github-recover": return await recoverPendingGitHubRuns();
       default: throw new Error("Unknown filesystem operation");
     }
   })().then(value => self.postMessage({ id: request.id, ok: true, value }))

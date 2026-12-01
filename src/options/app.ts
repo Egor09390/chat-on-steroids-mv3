@@ -2,6 +2,7 @@ import "./mv3.css";
 import type { BackgroundMessage, RunMode, RuntimeEvent, RuntimeSession, UiState, WorkerRecord } from "../shared/protocol";
 import { chooseProjectDirectory, projectName, projectPermission, listProjectFiles, requestProjectPermission, setProjectReadOnly } from "../storage/fs-access";
 import { getValue, listEvents, listSessions, setValue } from "../storage/indexed-db";
+import { checkAndInitGitHubWorkflow, getGitHubRunnerSettingsSummary, removeGitHubRunnerToken, saveGitHubRunnerSettings } from "../storage/github-runner";
 
 let selectedMode: RunMode = "manual";
 let currentState: UiState | null = null;
@@ -149,6 +150,51 @@ function updateContextMeter(events: RuntimeEvent[]): void {
   const arc = $("#contextMeterArc"); if (arc) { const radius = Number(arc.getAttribute("r") || 18); const circumference = 2 * Math.PI * radius; arc.setAttribute("stroke-dasharray", `${circumference * percent / 100} ${circumference}`); }
   const button = $("#compactSession") as HTMLButtonElement | null; if (button) button.hidden = events.length < 4;
 }
+async function loadCloudRunnerSettings(): Promise<void> {
+  const summary = await getGitHubRunnerSettingsSummary();
+  const repo = $("#cloudRunnerRepo") as HTMLInputElement | null;
+  const branch = $("#cloudRunnerBranch") as HTMLInputElement | null;
+  const os = $("#cloudRunnerOs") as HTMLSelectElement | null;
+  const token = $("#cloudRunnerToken") as HTMLInputElement | null;
+  const hint = $("#cloudRunnerTokenHint");
+  if (repo) repo.value = summary.ownerRepo;
+  if (branch) branch.value = summary.branch;
+  if (os) os.value = summary.os === "windows-latest" ? "windows-latest" : "ubuntu-latest";
+  if (token) { token.value = ""; token.placeholder = summary.hasToken ? "Token saved locally — enter a new token to replace" : "github_pat_…"; }
+  if (hint) hint.textContent = summary.hasToken ? "A token is saved locally. Leave blank to keep it, or enter a new token to replace it." : "Fine-grained token. Stored locally in this browser's IndexedDB; never added to chat prompts.";
+}
+
+async function saveCloudRunnerForm(): Promise<void> {
+  const repo = $("#cloudRunnerRepo") as HTMLInputElement | null;
+  const branch = $("#cloudRunnerBranch") as HTMLInputElement | null;
+  const os = $("#cloudRunnerOs") as HTMLSelectElement | null;
+  const token = $("#cloudRunnerToken") as HTMLInputElement | null;
+  const summary = await saveGitHubRunnerSettings({
+    token: token?.value || "",
+    ownerRepo: repo?.value || "",
+    branch: branch?.value || "ai-sandbox",
+    os: os?.value === "windows-latest" ? "windows-latest" : "ubuntu-latest"
+  });
+  if (token) token.value = "";
+  await loadCloudRunnerSettings();
+  const status = $("#cloudRunnerStatus");
+  if (status) { status.textContent = `Settings saved for ${summary.ownerRepo} · ${summary.branch}. ${summary.hasToken ? "Token stored locally." : "No token saved yet."}`; status.classList.remove("is-error"); status.classList.remove("is-ok"); }
+}
+
+async function checkCloudRunnerConnection(): Promise<void> {
+  const button = $("#cloudRunnerCheck") as HTMLButtonElement | null;
+  const status = $("#cloudRunnerStatus");
+  try {
+    if (button) button.disabled = true;
+    if (status) { status.textContent = "Checking GitHub connection and initializing workflow…"; status.classList.remove("is-error", "is-ok"); }
+    await saveCloudRunnerForm();
+    const result = await checkAndInitGitHubWorkflow();
+    if (status) { status.textContent = `Connected as @${result.login} · ${result.repo}. Workflow ${result.workflow}; working branch ${result.workingBranch}.`; status.classList.add("is-ok"); }
+  } catch (error) {
+    if (status) { status.textContent = error instanceof Error ? error.message : String(error); status.classList.add("is-error"); status.classList.remove("is-ok"); }
+  } finally { if (button) button.disabled = false; }
+}
+
 async function chooseFolder(): Promise<void> {
   try { const name = await chooseProjectDirectory(); notify(`Project folder connected: ${name}`); await renderProject(); await refresh(); }
   catch (error) { notify(error instanceof Error ? error.message : String(error), true); }
@@ -179,6 +225,9 @@ function wireUi(): void {
   $("#connectionPopoverToggle")?.addEventListener("click", async () => { const pop = $("#connectionPopover"); if (pop) { pop.hidden = true; pop.style.display = "none"; } await message({ type: "OPEN_CHAT" }); showTab("chat"); window.setTimeout(() => void refresh(), 700); });
   $("#cosOpenChat")?.addEventListener("click", async () => { await message({ type: "OPEN_CHAT" }); window.setTimeout(() => void refresh(), 900); });
   $("#projectOpenChat")?.addEventListener("click", async () => { await message({ type: "OPEN_CHAT" }); showTab("chat"); window.setTimeout(() => void refresh(), 900); });
+  $("#cloudRunnerSave")?.addEventListener("click", async () => { try { await saveCloudRunnerForm(); } catch (error) { const status = $("#cloudRunnerStatus"); if (status) { status.textContent = error instanceof Error ? error.message : String(error); status.classList.add("is-error"); } } });
+  $("#cloudRunnerCheck")?.addEventListener("click", () => void checkCloudRunnerConnection());
+  $("#cloudRunnerClearToken")?.addEventListener("click", async () => { await removeGitHubRunnerToken(); await loadCloudRunnerSettings(); const status = $("#cloudRunnerStatus"); if (status) { status.textContent = "GitHub token removed from local storage."; status.classList.remove("is-error", "is-ok"); } });
   $("#addProject")?.addEventListener("click", () => void chooseFolder());
   $("#addFolder")?.addEventListener("click", () => void chooseFolder());
   $("#chooseProjectFolder")?.addEventListener("click", () => void chooseFolder());
@@ -230,6 +279,7 @@ async function init(): Promise<void> {
   wireUi();
   const saved = { maxWorkers: await getValue<number>("max-workers") };
   const maxWorkers = $("#maWorkers") as HTMLInputElement | null; if (maxWorkers) maxWorkers.value = String(saved.maxWorkers ?? 4);
+  await loadCloudRunnerSettings();
   await refresh();
   window.setInterval(() => void refresh(), 2500);
   chrome.runtime.onMessage.addListener(message => { if ((message as { type?: string })?.type === "REFRESH_STATE") void refresh(); });

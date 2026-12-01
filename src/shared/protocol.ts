@@ -1,6 +1,6 @@
 export type ChatRole = "prime" | "worker";
 export type RunMode = "manual" | "goal" | "loop";
-export type ToolName = "list_files" | "read_file" | "write_file" | "apply_patch" | "spawn_agent" | "message_agent" | "wait_for_agents" | "compact_resume";
+export type ToolName = "list_files" | "read_file" | "write_file" | "apply_patch" | "spawn_agent" | "message_agent" | "wait_for_agents" | "compact_resume" | "exec_remote" | "git_sync";
 
 export interface RuntimeSession {
   id: string;
@@ -24,6 +24,27 @@ export interface RuntimeEvent {
   toolName?: ToolName;
   metadata?: Record<string, unknown>;
 }
+
+export interface CloudRunRecord {
+  id: string;
+  owner: string;
+  repo: string;
+  branch: string;
+  sessionId: string;
+  tabId: number;
+  callId: string;
+  status: string;
+  runId: number | null;
+  conclusion: string | null;
+  artifactPath: string;
+  sync: { changed: boolean; added: number; updated: number; deleted: number; commit: string | null } | null;
+  result: unknown;
+  delivered: boolean;
+  createdAt: number;
+  completedAt: number | null;
+  error?: string;
+}
+
 export interface WorkerRecord {
   id: string;
   parentSessionId: string;
